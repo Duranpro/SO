@@ -712,7 +712,7 @@ int executarSell(ConfiguracioOdisseu *configuracio, int *fd_illa, char *producte
         }
         escriureMissatge(missatge);
         free(missatge);
-    } else if (resultat == 1) {
+    } else if (resultat == 1) { //Revisar: el if de dalt ja mira el mateix, aixi que mai entrem aqui.
         close(*fd_illa);
         *fd_illa = -1;
         escriureMissatge("Error: ingres fora de rang.\n");
@@ -1289,6 +1289,7 @@ int executarAccept(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int identi
                     if (rebreFitxerDesDeCapcalera(*fd_ithaca, NULL, configuracio->ruta_carpeta, "OBJECT",
                                     FLAG_RESPOSTA_OK, FLAG_DADES_RESPOSTA,
                                     configuracio->fitxer_objecte, -1) != 0) {
+                        //Revisar: si falla OBJECT, cal esborrar el fitxer parcial que pot quedar al disc.
                         close(*fd_ithaca);
                         *fd_ithaca = -1;
                         free(configuracio->viatge_actiu.nom_objecte);
@@ -1467,6 +1468,7 @@ int esperarPortAmbAlarma(ConfiguracioOdisseu *configuracio, int *fd_illa, char *
                 alarm(5);
                 guardarEstatOdysseus(configuracio);
             }
+            //Revisar: posem el missatge de racio en una linia nova i tornem a mostrar "$ " si seguim esperant.
             if (asprintf(&missatge, ">>> The crew consumes another ration.\nProvisions remaining: %d kg\n", provisions) < 0) {
                 return -1;
             }
@@ -1703,6 +1705,7 @@ int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *d
  * @Retorn: Retorna 0 si pot mostrar el resultat i -1 si falla la sortida.
  *
  ************************************************/
+//Revisar: el Testing F3 fa SAIL Ithaca des de Scheria i ens dona error. Amb CONNECT ITHACA si que tornem.
 int executarSail(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_illa,
                  char *desti, int *finalitzar_programa) {
     char *missatge = NULL;

@@ -155,7 +155,7 @@ int esperarNavegant(int fd_servidor, int fd_finalitzacio) {
  * @Parametres: in: fd_navegant = socket; fd_finalitzacio = lectura de la pipe.
  * @Retorn: Retorna 1 amb dades, 0 amb finalitzacio i -1 si falla select.
  ************************************************/
-int esperarPeticioNavegant(int fd_navegant, int fd_finalitzacio) {
+int esperarPeticioNavegant(int fd_navegant, int fd_finalitzacio) { //Revisar: ara no la cridem. A la fase 2 es feia servir entre lectures parcials.
     fd_set descriptors;
     int maxim;
 

@@ -387,7 +387,7 @@ int guardarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
         configuracio->nombre_aliments < 0 || configuracio->nombre_aliments > MAX_ALIMENTS_ESTAT) {
         resultat = -1;
     } else {
-        fd = open(ruta, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        fd = open(ruta, O_WRONLY | O_CREAT | O_TRUNC, 0644); //Revisar: si falla el desament, ja hem esborrat l'estat anterior.
         if (fd < 0) {
             resultat = -1;
         }

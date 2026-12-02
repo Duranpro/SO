@@ -1285,7 +1285,7 @@ int executarAccept(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int identi
                     if (rebreFitxerDesDeCapcalera(*fd_ithaca, NULL, configuracio->ruta_carpeta, "OBJECT",
                                     FLAG_RESPOSTA_OK, FLAG_DADES_RESPOSTA,
                                     configuracio->fitxer_objecte, -1) != 0) {
-                        //Revisar: si falla OBJECT, cal esborrar el fitxer parcial que pot quedar al disc. NO HO FEM SHA DE IMPLEMENTAR
+                        //Revisar: si falla OBJECT, cal esborrar el fitxer parcial que pot quedar al disc. NO HO FEM SHA DE IMPLEMENTAR SI CREIEM QUE ES NECESARI
                         close(*fd_ithaca);
                         *fd_ithaca = -1;
                         free(configuracio->viatge_actiu.nom_objecte);

@@ -245,8 +245,6 @@ int esperarRespostaFitxer(int fd_socket, unsigned char tipus, char *text, int fd
  *              in: flags_capcalera, flags_dades = valors definits a l'Annex II.
  * @Retorn: 0 amb ACK OK i -1 si falla. En error, el cridador tanca la connexio.
  ************************************************/
-//Revisar: falta provar Ctrl+C a mig enviament i a mitja recepcio.
-// Hem de veure que es tanca tot be i que l'operacio queda sense confirmar.
 int enviarFitxer(int fd_socket, char *ruta_fitxer, char *tipus_transferencia,
                  unsigned char flags_capcalera, unsigned char flags_dades, int fd_finalitzacio) {
     unsigned char trama[MIDA_TRAMA], dades[MIDA_DADES];

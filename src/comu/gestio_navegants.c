@@ -151,33 +151,6 @@ int esperarNavegant(int fd_servidor, int fd_finalitzacio) {
 }
 
 /***********************************************
- * @Finalitat: Espera dades del navegant o la finalitzacio indicada per la pipe.
- * @Parametres: in: fd_navegant = socket; fd_finalitzacio = lectura de la pipe.
- * @Retorn: Retorna 1 amb dades, 0 amb finalitzacio i -1 si falla select.
- ************************************************/
-int esperarPeticioNavegant(int fd_navegant, int fd_finalitzacio) { //Revisar: ara no la cridem. A la fase 2 es feia servir entre lectures parcials.
-    fd_set descriptors;
-    int maxim;
-
-    if (fd_navegant > fd_finalitzacio) {
-        maxim = fd_navegant;
-    } else {
-        maxim = fd_finalitzacio;
-    }
-
-    if (fd_navegant < 0 || fd_finalitzacio < 0 || maxim >= FD_SETSIZE) {
-        return -1;
-    }
-    FD_ZERO(&descriptors);
-    FD_SET(fd_navegant, &descriptors);
-    FD_SET(fd_finalitzacio, &descriptors);
-    if (select(maxim + 1, &descriptors, NULL, NULL, NULL) < 0) {
-        return -1;
-    }
-    return FD_ISSET(fd_finalitzacio, &descriptors) ? 0 : 1;
-}
-
-/***********************************************
  * @Finalitat: Rep una trama amb un sol read, vigilant abans la pipe de finalitzacio.
  * @Parametres: in: fd_navegant = socket; fd_finalitzacio = lectura de la pipe.
  *              out: trama = buffer de MIDA_TRAMA bytes.

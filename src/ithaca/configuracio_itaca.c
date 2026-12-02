@@ -184,7 +184,7 @@ int prepararComprovants(ConfiguracioItaca *configuracio) {
     for (i = 0; i < configuracio->nombre_viatges; i++) {
         origen = configuracio->viatges[i].ruta_fitxer;
         
-        nom_fitxer = strrchr(origen, '/'); //Revisar: a classe surt strchr. Aqui busquem l'ultima barra.
+        nom_fitxer = strrchr(origen, '/'); 
         if (nom_fitxer == NULL) {
             nom_fitxer = origen;
         } else {
@@ -214,7 +214,7 @@ int prepararComprovants(ConfiguracioItaca *configuracio) {
     }
     for (i = 0; i < configuracio->nombre_viatges; i++) {
         origen = configuracio->viatges[i].ruta_fitxer;
-        nom_fitxer = strrchr(origen, '/'); //Revisar: a classe surt strchr. Aqui busquem l'ultima barra.
+        nom_fitxer = strrchr(origen, '/'); 
         if (nom_fitxer == NULL) {
             nom_fitxer = origen;
         } else {

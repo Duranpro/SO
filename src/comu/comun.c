@@ -262,7 +262,7 @@ int enviarFitxer(int fd_socket, char *ruta_fitxer, char *tipus_transferencia,
         return -1;
     }
    
-    nom_fitxer = strrchr(ruta_fitxer, '/'); //Revisar: a classe surt strchr. Aqui busquem l'ultima barra.
+    nom_fitxer = strrchr(ruta_fitxer, '/'); 
     if (nom_fitxer == NULL) {
         nom_fitxer = ruta_fitxer;
     } else {

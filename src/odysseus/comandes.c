@@ -712,10 +712,6 @@ int executarSell(ConfiguracioOdisseu *configuracio, int *fd_illa, char *producte
         }
         escriureMissatge(missatge);
         free(missatge);
-    } else if (resultat == 1) { //Revisar: el if de dalt ja mira el mateix, aixi que mai entrem aqui.
-        close(*fd_illa);
-        *fd_illa = -1;
-        escriureMissatge("Error: ingres fora de rang.\n");
     }
     if (*fd_illa < 0) {
         free(configuracio->mercat_actual);

@@ -80,8 +80,6 @@ int esperarSocket(int fd, int fd_finalitzacio, int escriure) {
     } else {
         FD_SET(fd, &lectura);
     }
-    //Revisar: als exemples nomes vigilen lectura i passen NULL per escriptura.
-    // Aqui, quan enviem, vigilem la pipe per llegir i el socket per escriure. AQUI BASICAMENT NORMALMENT A CLASE MIREM LA LECTURA I MAI EM FET DE MIRAR LA ESCRIPTURA NOSE SI ES MOLT COMPLEX O SI ES POT SIMPLIFICAR.
     if (select(maxim + 1, &lectura, &escriptura, NULL, NULL) < 0 ||
         FD_ISSET(fd_finalitzacio, &lectura)) {
         return -1;

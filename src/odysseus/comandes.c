@@ -216,8 +216,7 @@ int executarBuyMap(ConfiguracioOdisseu *configuracio, int *fd_illa, int quantita
             }
             resultat = -1;
         }
-        if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-            trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+        if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
             enviarNack(*fd_illa, "INVALID_FLAGS");
             resultat = -1;
         }
@@ -625,8 +624,7 @@ int executarBuy(ConfiguracioOdisseu *configuracio, int *fd_illa, char *producte,
         if (copiarText(&nom_nou, producte) != 0) {
             return escriureMissatge("Error: sense memoria per a l'aliment.\n");
         }
-        aliments = realloc(configuracio->aliments,
-                            (configuracio->nombre_aliments + 1) * sizeof(*aliments));
+        aliments = realloc(configuracio->aliments, (configuracio->nombre_aliments + 1) * sizeof(*aliments));
         if (aliments == NULL) {
             free(nom_nou);
             return escriureMissatge("Error: sense memoria per a l'aliment.\n");
@@ -1009,8 +1007,7 @@ int connectarIthaca(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_i
         }
         resultat = -1;
     }
-    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-        trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
         enviarNack(*fd_ithaca, "INVALID_FLAGS");
         resultat = -1;
     }
@@ -1439,8 +1436,7 @@ int esperarPortAmbAlarma(ConfiguracioOdisseu *configuracio, int *fd_illa, char *
             if (provisions == 0) {
                 close(*fd_illa);
                 *fd_illa = -1;
-                if (asprintf(&missatge, "The crew has run out of provisions.\nOdysseus %s has been lost at sea.\n",
-                          configuracio->nom) < 0) {
+                if (asprintf(&missatge, "The crew has run out of provisions.\nOdysseus %s has been lost at sea.\n", configuracio->nom) < 0) {
                     return -1;
                 }
                 resultat = escriureMissatge(missatge);
@@ -1842,8 +1838,7 @@ int executarClaim(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int fd_illa
     }
     resultat = crearTrama(trama, TIPUS_CLAIM, FLAG_PETICIO, (unsigned char *)missatge, longitud);
     free(missatge);
-    if (resultat == 0 && enviarTrama(*fd_ithaca, trama) == 0 &&
-        enviarFitxer(*fd_ithaca, ruta_objecte, "CLAIM", FLAG_PETICIO, FLAG_DADES_PETICIO, -1) == 0) {
+    if (resultat == 0 && enviarTrama(*fd_ithaca, trama) == 0 && enviarFitxer(*fd_ithaca, ruta_objecte, "CLAIM", FLAG_PETICIO, FLAG_DADES_PETICIO, -1) == 0) {
         escriureMissatge("Object transferred correctly.\n");
         resultat = rebreTramaAmbFinalitzacio(*fd_ithaca, -1, trama);
     } else {

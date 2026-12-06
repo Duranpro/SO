@@ -296,7 +296,11 @@ int carregarMapaEstat(int fd, ConfiguracioOdisseu *estat) {
             }
         }
     }
-    return strcmp(estat->illes_conegudes[0].nom, "Aeaea") == 0 ? 0 : -1;
+    if (strcmp(estat->illes_conegudes[0].nom, "Aeaea") == 0) {
+        return 0;
+    } else {
+        return -1;
+    }
 }
 
 /***********************************************
@@ -359,8 +363,7 @@ int guardarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
     if (longitud >= 0) {
         free(ruta);
     }
-    if (resultat == 0 && (write(fd, &configuracio->diners, sizeof(int)) != sizeof(int) ||
-        write(fd, &configuracio->nombre_aliments, sizeof(int)) != sizeof(int))) {
+    if (resultat == 0 && (write(fd, &configuracio->diners, sizeof(int)) != sizeof(int) ||write(fd, &configuracio->nombre_aliments, sizeof(int)) != sizeof(int))) {
         resultat = -1;
     }
     for (i = 0; i < configuracio->nombre_aliments && resultat == 0; i++) {

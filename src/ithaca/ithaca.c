@@ -42,13 +42,10 @@ typedef struct {
  *
  ************************************************/
 void gestionarSigint(int senyal __attribute__((unused))) {
-    int error_anterior = errno;
     char avis = 'F';
 
     signal(SIGINT, SIG_IGN);
-    while (write(fd_avis_finalitzacio, &avis, 1) < 0 && errno == EINTR) {
-    }
-    errno = error_anterior;
+    write(fd_avis_finalitzacio, &avis, 1);
 }
 
 /***********************************************
@@ -147,14 +144,11 @@ int enviarObjecte(int fd_navegant, char *ruta_objecte, char *nom_objecte, char *
         write(1, missatge, longitud);
         free(missatge);
     }
-    if (enviarFitxer(fd_navegant, ruta_objecte, "OBJECT",
-                      FLAG_RESPOSTA_OK, FLAG_DADES_RESPOSTA, fd_finalitzacio) != 0) {
-        write(2, "Error: no s'ha pogut transferir l'objecte.\n",
-              strlen("Error: no s'ha pogut transferir l'objecte.\n"));
+    if (enviarFitxer(fd_navegant, ruta_objecte, "OBJECT", FLAG_RESPOSTA_OK, FLAG_DADES_RESPOSTA, fd_finalitzacio) != 0) {
+        write(2, "Error: no s'ha pogut transferir l'objecte.\n",strlen("Error: no s'ha pogut transferir l'objecte.\n"));
         return -1;
     }
-    write(1, ">>> Object transferred successfully.\n",
-          strlen(">>> Object transferred successfully.\n"));
+    write(1, ">>> Object transferred successfully.\n",strlen(">>> Object transferred successfully.\n"));
     return 0;
 }
 
@@ -166,8 +160,7 @@ int enviarObjecte(int fd_navegant, char *ruta_objecte, char *nom_objecte, char *
  *              out: ruta_objecte = buffer de MIDA_RUTA_FITXER bytes.
  * @Retorn: Longitud de la resposta ACCEPT OK; 0 si no es pot assignar.
  ************************************************/
-int assignarViatge(Viatge *viatge, char *carpeta, char *nom_odysseus,
-                   char *resposta, char *nom_objecte, char *ruta_objecte) {
+int assignarViatge(Viatge *viatge, char *carpeta, char *nom_odysseus,char *resposta, char *nom_objecte, char *ruta_objecte) {
     char *text_formatat = NULL;
     int longitud_resposta = 0, longitud_ruta = 0;
 
@@ -175,9 +168,7 @@ int assignarViatge(Viatge *viatge, char *carpeta, char *nom_odysseus,
         return 0;
     }
     /* La resposta copia ID, objecte, desti i recompensa al fil actual. */
-    longitud_resposta = asprintf(&text_formatat, "OK&%d&%s&%s&%d",
-                                 viatge->identificador, viatge->nom_objecte,
-                                 viatge->illa_desti, viatge->recompensa);
+    longitud_resposta = asprintf(&text_formatat, "OK&%d&%s&%s&%d", viatge->identificador, viatge->nom_objecte, viatge->illa_desti, viatge->recompensa);
     if (longitud_resposta >= 0) {
         if (longitud_resposta < MIDA_DADES + 1) {
             strcpy(resposta, text_formatat);
@@ -197,8 +188,7 @@ int assignarViatge(Viatge *viatge, char *carpeta, char *nom_odysseus,
             longitud_ruta = MIDA_RUTA_FITXER;
         }
     } else {
-        longitud_ruta = asprintf(&text_formatat, "%s/%s",
-                                 carpeta, viatge->ruta_fitxer);
+        longitud_ruta = asprintf(&text_formatat, "%s/%s", carpeta, viatge->ruta_fitxer);
         if (longitud_ruta >= 0) {
             if (longitud_ruta < MIDA_RUTA_FITXER) {
                 strcpy(ruta_objecte, text_formatat);
@@ -260,8 +250,7 @@ int gestionarAccept(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *
     if (identificador > 0) {
         viatge = &configuracio->viatges[identificador - 1];
         pthread_mutex_lock(mutex_viatges);
-        longitud_resposta = assignarViatge(viatge, configuracio->ruta_carpeta,
-                                            nom_odysseus, resposta, nom_objecte, ruta_objecte);
+        longitud_resposta = assignarViatge(viatge, configuracio->ruta_carpeta, nom_odysseus, resposta, nom_objecte, ruta_objecte);
         if (longitud_resposta > 0) {
             acceptat = 1;
         }
@@ -299,8 +288,7 @@ int gestionarAccept(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *
  *              out: viatge_actual = 0 quan es completa la missio.
  * @Retorn: 0 amb resposta correcta; -1 amb error per tancar la connexio.
  ************************************************/
-int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *configuracio,
-                    pthread_mutex_t *mutex_viatges, char *nom_odysseus, int *viatge_actual, int fd_finalitzacio) {
+int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *configuracio, pthread_mutex_t *mutex_viatges, char *nom_odysseus, int *viatge_actual, int fd_finalitzacio) {
     char *resposta = NULL;
     unsigned char trama[MIDA_TRAMA];
     char dades[MIDA_DADES + 1], nom_objecte[MIDA_DADES + 1], desti[MIDA_NOM_ILLA];
@@ -311,8 +299,7 @@ int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *c
     int identificador = 0, recompensa = 0, valida = 0, longitud = peticio[POSICIO_LONGITUD];
     int longitud_resposta = 0;
 
-    if (peticio[POSICIO_TIPUS] == TIPUS_CLAIM && peticio[POSICIO_FLAGS] == FLAG_PETICIO &&
-        longitud > 0 && longitud <= MIDA_DADES) {
+    if (peticio[POSICIO_TIPUS] == TIPUS_CLAIM && peticio[POSICIO_FLAGS] == FLAG_PETICIO &&longitud > 0 && longitud <= MIDA_DADES) {
         memcpy(dades, peticio + POSICIO_DADES, longitud);
         dades[longitud] = '\0';
         if ((int)strlen(dades) == longitud && esNumero(dades) == 1) {
@@ -322,14 +309,11 @@ int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *c
     pthread_mutex_lock(mutex_viatges);
     if (identificador > 0 && identificador <= configuracio->nombre_viatges) {
         viatge = &configuracio->viatges[identificador - 1];
-        if (viatge->disponible == 0 && viatge->fracassat == 0 && viatge->completat == 0 &&
-            strcmp(viatge->odysseus_assignat, nom_odysseus) == 0) {
+        if (viatge->disponible == 0 && viatge->fracassat == 0 && viatge->completat == 0 && strcmp(viatge->odysseus_assignat, nom_odysseus) == 0) {
             recompensa = viatge->recompensa;
             strcpy(md5_esperat, viatge->md5_comprovant);
             valida = 1;
-            if (strlen(viatge->nom_objecte) >= sizeof(nom_objecte) ||
-                strlen(viatge->ruta_fitxer) >= sizeof(fitxer_viatge) ||
-                strlen(viatge->illa_desti) >= sizeof(desti)) {
+            if (strlen(viatge->nom_objecte) >= sizeof(nom_objecte) ||strlen(viatge->ruta_fitxer) >= sizeof(fitxer_viatge) ||strlen(viatge->illa_desti) >= sizeof(desti)) {
                 valida = 0;
             } else {
                 strcpy(nom_objecte, viatge->nom_objecte);
@@ -346,8 +330,7 @@ int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *c
             free(missatge);
         }
         strcpy(error, "TRANSFER_ERROR");
-        valida = rebreFitxerDesDeCapcalera(fd_navegant, NULL, configuracio->ruta_carpeta, "CLAIM",
-                              FLAG_PETICIO, FLAG_DADES_PETICIO, nom_fitxer, fd_finalitzacio) == 0;
+        valida = rebreFitxerDesDeCapcalera(fd_navegant, NULL, configuracio->ruta_carpeta, "CLAIM", FLAG_PETICIO, FLAG_DADES_PETICIO, nom_fitxer, fd_finalitzacio) == 0;
     }
     if (valida == 1) {
         write(1, ">>> Object received correctly.\n", strlen(">>> Object received correctly.\n"));
@@ -502,6 +485,7 @@ void *atendreOdysseus(void *arg) {
         return NULL;
     }
     pthread_mutex_lock(mutex_viatges);
+    //comprovem si aquest navegant ja té un viatge assignat i no completat
     for (i = 0; i < configuracio->nombre_viatges; i++) {
         if (configuracio->viatges[i].disponible == 0 && configuracio->viatges[i].fracassat == 0 &&
             configuracio->viatges[i].completat == 0 && strcmp(configuracio->viatges[i].odysseus_assignat, nom_odysseus) == 0) {

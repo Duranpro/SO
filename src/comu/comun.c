@@ -245,8 +245,7 @@ int esperarRespostaFitxer(int fd_socket, unsigned char tipus, char *text, int fd
  *              in: flags_capcalera, flags_dades = valors definits a l'Annex II.
  * @Retorn: 0 amb ACK OK i -1 si falla. En error, el cridador tanca la connexio.
  ************************************************/
-int enviarFitxer(int fd_socket, char *ruta_fitxer, char *tipus_transferencia,
-                 unsigned char flags_capcalera, unsigned char flags_dades, int fd_finalitzacio) {
+int enviarFitxer(int fd_socket, char *ruta_fitxer, char *tipus_transferencia, unsigned char flags_capcalera, unsigned char flags_dades, int fd_finalitzacio) {
     unsigned char trama[MIDA_TRAMA], dades[MIDA_DADES];
     char *capcalera = NULL, md5[33], *nom_fitxer = NULL;
     int mida_fitxer = 0, longitud = 0, fd_fitxer = -1;
@@ -269,20 +268,16 @@ int enviarFitxer(int fd_socket, char *ruta_fitxer, char *tipus_transferencia,
     if (nom_fitxer[0] == '\0' || strchr(nom_fitxer, '&') != NULL) {
         return -1;
     }
-    longitud = asprintf(&capcalera, "%s&%s&%d&%s",
-                        tipus_transferencia, nom_fitxer, mida_fitxer, md5);
+    longitud = asprintf(&capcalera, "%s&%s&%d&%s", tipus_transferencia, nom_fitxer, mida_fitxer, md5);
     if (longitud < 0) {
         return -1;
     }
-    if (longitud < 1 || longitud > MIDA_DADES ||
-        crearTrama(trama, TIPUS_CAPCALERA_FITXER, flags_capcalera,
-                   (unsigned char *)capcalera, longitud) != 0) {
+    if (longitud < 1 || longitud > MIDA_DADES ||crearTrama(trama, TIPUS_CAPCALERA_FITXER, flags_capcalera,(unsigned char *)capcalera, longitud) != 0) {
         free(capcalera);
         return -1;
     }
     free(capcalera);
-    if (enviarTramaAmbFinalitzacio(fd_socket, fd_finalitzacio, trama) != 0 ||
-        esperarRespostaFitxer(fd_socket, TIPUS_READY_FITXER, "READY", fd_finalitzacio) != 0) {
+    if (enviarTramaAmbFinalitzacio(fd_socket, fd_finalitzacio, trama) != 0 ||esperarRespostaFitxer(fd_socket, TIPUS_READY_FITXER, "READY", fd_finalitzacio) != 0) {
         return -1;
     }
     fd_fitxer = open(ruta_fitxer, O_RDONLY);
@@ -295,9 +290,7 @@ int enviarFitxer(int fd_socket, char *ruta_fitxer, char *tipus_transferencia,
             longitud = mida_fitxer - bytes_enviats;
         }
         bytes_llegits = read(fd_fitxer, dades, longitud);
-        if (bytes_llegits != longitud ||
-            crearTrama(trama, TIPUS_DADES_FITXER, flags_dades, dades, bytes_llegits) != 0 ||
-            enviarTramaAmbFinalitzacio(fd_socket, fd_finalitzacio, trama) != 0) {
+        if (bytes_llegits != longitud || crearTrama(trama, TIPUS_DADES_FITXER, flags_dades, dades, bytes_llegits) != 0 ||enviarTramaAmbFinalitzacio(fd_socket, fd_finalitzacio, trama) != 0) {
             resultat = -1;
         } else {
             bytes_enviats += bytes_llegits;
@@ -317,8 +310,7 @@ int enviarFitxer(int fd_socket, char *ruta_fitxer, char *tipus_transferencia,
  *              out: md5_esperat = buffer de 33 caracters.
  * @Retorn: 0 amb camps valids i -1 si el contingut no es correcte.
  ************************************************/
-int llegirCapcaleraFitxer(unsigned char *trama, char *tipus_esperat,
-                                char *nom_fitxer, int *mida_fitxer, char *md5_esperat) {
+int llegirCapcaleraFitxer(unsigned char *trama, char *tipus_esperat, char *nom_fitxer, int *mida_fitxer, char *md5_esperat) {
     char dades[MIDA_DADES + 1], *camps[4];
     int longitud = trama[POSICIO_LONGITUD], i = 0, nombre_camps = 1;
 
@@ -338,14 +330,11 @@ int llegirCapcaleraFitxer(unsigned char *trama, char *tipus_esperat,
             nombre_camps++;
         }
     }
-    if (nombre_camps != 4 || strcmp(camps[0], tipus_esperat) != 0 ||
-        camps[1][0] == '\0' || strchr(camps[1], '/') != NULL ||
-        esNumero(camps[2]) == 0 || atoi(camps[2]) <= 0 || strlen(camps[3]) != 32) {
+    if (nombre_camps != 4 || strcmp(camps[0], tipus_esperat) != 0 ||camps[1][0] == '\0' || strchr(camps[1], '/') != NULL ||esNumero(camps[2]) == 0 || atoi(camps[2]) <= 0 || strlen(camps[3]) != 32) {
         return -1;
     }
     for (i = 0; i < 32; i++) {
-        if ((camps[3][i] < '0' || camps[3][i] > '9') &&
-            (camps[3][i] < 'a' || camps[3][i] > 'f')) {
+        if ((camps[3][i] < '0' || camps[3][i] > '9') && (camps[3][i] < 'a' || camps[3][i] > 'f')) {
             return -1;
         }
     }
@@ -364,10 +353,7 @@ int llegirCapcaleraFitxer(unsigned char *trama, char *tipus_esperat,
  *              out: mida_fitxer = bytes esperats; md5_esperat = buffer de 33.
  * @Retorn: Descriptor del fitxer obert, o -1 si no pot iniciar la recepcio.
  ************************************************/
-int prepararRecepcioFitxer(int fd_socket, unsigned char *trama, char *carpeta_desti,
-                                 char *tipus_esperat, unsigned char flags_capcalera,
-                                 char *ruta_desti, char *nom_fitxer,
-                                 int *mida_fitxer, char *md5_esperat, int fd_finalitzacio) {
+int prepararRecepcioFitxer(int fd_socket, unsigned char *trama, char *carpeta_desti, char *tipus_esperat, unsigned char flags_capcalera,char *ruta_desti, char *nom_fitxer, int *mida_fitxer, char *md5_esperat, int fd_finalitzacio) {
     char *text_formatat = NULL;
     int longitud = 0, fd_fitxer = -1;
     if (trama[POSICIO_TIPUS] != TIPUS_CAPCALERA_FITXER) {
@@ -385,8 +371,7 @@ int prepararRecepcioFitxer(int fd_socket, unsigned char *trama, char *carpeta_de
         respondreFitxer(fd_socket, TIPUS_READY_FITXER, FLAG_RESPOSTA_ERROR, "INVALID_LENGTH", fd_finalitzacio);
         return -1;
     }
-    if (llegirCapcaleraFitxer(trama, tipus_esperat, nom_fitxer,
-                            mida_fitxer, md5_esperat) != 0) {
+    if (llegirCapcaleraFitxer(trama, tipus_esperat, nom_fitxer,  mida_fitxer, md5_esperat) != 0) {
         respondreFitxer(fd_socket, TIPUS_READY_FITXER, FLAG_RESPOSTA_ERROR, "INVALID_DATA", fd_finalitzacio);
         return -1;
     }
@@ -420,8 +405,7 @@ int prepararRecepcioFitxer(int fd_socket, unsigned char *trama, char *carpeta_de
  * @Retorn: Bytes escrits; -1 amb connexio o format invalid. Una mida curta
  *          permet al cridador respondre SIZE_ERROR sense inventar cap ACK.
  ************************************************/
-int rebreDadesFitxer(int fd_socket, int fd_fitxer, int mida_fitxer,
-                           unsigned char flags_dades, int fd_finalitzacio) {
+int rebreDadesFitxer(int fd_socket, int fd_fitxer, int mida_fitxer,unsigned char flags_dades, int fd_finalitzacio) {
     unsigned char trama[MIDA_TRAMA];
     int bytes_rebuts = 0, longitud = 0, bytes_esperats = 0;
 
@@ -430,26 +414,22 @@ int rebreDadesFitxer(int fd_socket, int fd_fitxer, int mida_fitxer,
             return -1;
         }
         if (trama[POSICIO_TIPUS] != TIPUS_DADES_FITXER) {
-            if (trama[POSICIO_TIPUS] != TIPUS_NACK) {
-                enviarNackAmbFinalitzacio(fd_socket, fd_finalitzacio, "INVALID_TYPE");
+            if (trama[POSICIO_TIPUS] != TIPUS_NACK) { enviarNackAmbFinalitzacio(fd_socket, fd_finalitzacio, "INVALID_TYPE");
             }
             return -1;
         }
-        if (trama[POSICIO_FLAGS] != flags_dades) {
-            enviarNackAmbFinalitzacio(fd_socket, fd_finalitzacio, "INVALID_FLAGS");
+        if (trama[POSICIO_FLAGS] != flags_dades) {enviarNackAmbFinalitzacio(fd_socket, fd_finalitzacio, "INVALID_FLAGS");
             return -1;
         }
         longitud = trama[POSICIO_LONGITUD];
-        if (longitud < 1 || longitud > MIDA_DADES) {
-            enviarNackAmbFinalitzacio(fd_socket, fd_finalitzacio, "INVALID_LENGTH");
+        if (longitud < 1 || longitud > MIDA_DADES) {enviarNackAmbFinalitzacio(fd_socket, fd_finalitzacio, "INVALID_LENGTH");
             return -1;
         }
         bytes_esperats = MIDA_DADES;
         if (mida_fitxer - bytes_rebuts < bytes_esperats) {
             bytes_esperats = mida_fitxer - bytes_rebuts;
         }
-        if (longitud != bytes_esperats ||
-            write(fd_fitxer, trama + POSICIO_DADES, longitud) != longitud) {
+        if (longitud != bytes_esperats ||write(fd_fitxer, trama + POSICIO_DADES, longitud) != longitud) {
             return bytes_rebuts;
         }
         bytes_rebuts += longitud;
@@ -466,17 +446,13 @@ int rebreDadesFitxer(int fd_socket, int fd_fitxer, int mida_fitxer,
  * @Retorn: 0 amb recepcio correcta i -1 amb error. El cridador tanca la connexio
  *          en error; el fitxer rebut, encara que sigui incomplet, es el desti real.
  ************************************************/
-int rebreFitxerDesDeCapcalera(int fd_socket, unsigned char *trama_capcalera,
-                              char *carpeta_desti, char *tipus_esperat,
-                              unsigned char flags_capcalera, unsigned char flags_dades,
-                              char *nom_fitxer_rebut, int fd_finalitzacio) {
+int rebreFitxerDesDeCapcalera(int fd_socket, unsigned char *trama_capcalera, char *carpeta_desti, char *tipus_esperat,unsigned char flags_capcalera, unsigned char flags_dades,char *nom_fitxer_rebut, int fd_finalitzacio) {
     unsigned char capcalera[MIDA_TRAMA];
     char ruta_desti[MIDA_RUTA_FITXER], nom_fitxer[MIDA_DADES + 1];
     char md5_esperat[33], md5_rebut[33];
     int fd_fitxer = -1, mida_fitxer = 0, bytes_rebuts = 0;
 
-    if (fd_socket < 0 || carpeta_desti == NULL || carpeta_desti[0] == '\0' ||
-        tipus_esperat == NULL || nom_fitxer_rebut == NULL) {
+    if (fd_socket < 0 || carpeta_desti == NULL || carpeta_desti[0] == '\0' ||tipus_esperat == NULL || nom_fitxer_rebut == NULL) {
         return -1;
     }
     nom_fitxer_rebut[0] = '\0';
@@ -486,9 +462,7 @@ int rebreFitxerDesDeCapcalera(int fd_socket, unsigned char *trama_capcalera,
         }
         trama_capcalera = capcalera;
     }
-    fd_fitxer = prepararRecepcioFitxer(fd_socket, trama_capcalera, carpeta_desti, tipus_esperat,
-                                      flags_capcalera, ruta_desti, nom_fitxer,
-                                      &mida_fitxer, md5_esperat, fd_finalitzacio);
+    fd_fitxer = prepararRecepcioFitxer(fd_socket, trama_capcalera, carpeta_desti, tipus_esperat, flags_capcalera, ruta_desti, nom_fitxer, &mida_fitxer, md5_esperat, fd_finalitzacio);
     if (fd_fitxer < 0) {
         return -1;
     }

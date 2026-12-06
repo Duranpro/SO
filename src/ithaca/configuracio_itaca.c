@@ -190,8 +190,7 @@ int prepararComprovants(ConfiguracioItaca *configuracio) {
         } else {
             nom_fitxer++;
         }
-        longitud = asprintf(&ruta_comprovant, "%s/%s",
-                            configuracio->ruta_carpeta, nom_fitxer);
+        longitud = asprintf(&ruta_comprovant, "%s/%s", configuracio->ruta_carpeta, nom_fitxer);
         if (longitud < 0) {
             return -1;
         }
@@ -220,16 +219,12 @@ int prepararComprovants(ConfiguracioItaca *configuracio) {
         } else {
             nom_fitxer++;
         }
-        longitud = asprintf(&ruta_comprovant, "%s/%s",
-                            configuracio->ruta_carpeta, nom_fitxer);
+        longitud = asprintf(&ruta_comprovant, "%s/%s", configuracio->ruta_carpeta, nom_fitxer);
         if (longitud < 0) {
             return -1;
         }
         
-        if (longitud >= MIDA_RUTA_FITXER ||
-            SPHRAGIS_sign_with_glyph(configuracio->viatges[i].illa_desti,
-                                     origen, ruta_comprovant) != SPHRAGIS_OK ||
-            calcularMd5(ruta_comprovant, configuracio->viatges[i].md5_comprovant) != 0) {
+        if (longitud >= MIDA_RUTA_FITXER ||SPHRAGIS_sign_with_glyph(configuracio->viatges[i].illa_desti,origen, ruta_comprovant) != SPHRAGIS_OK ||calcularMd5(ruta_comprovant, configuracio->viatges[i].md5_comprovant) != 0) {
             free(ruta_comprovant);
             return -1;
         }

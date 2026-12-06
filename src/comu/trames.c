@@ -50,7 +50,14 @@ int crearTrama(unsigned char *trama, unsigned char tipus, unsigned char flags, u
  *
  ************************************************/
 int enviarTrama(int fd, unsigned char *trama) {
-    return write(fd, trama, MIDA_TRAMA) == MIDA_TRAMA ? 0 : -1;
+    int bytes_escrits;
+
+    bytes_escrits = write(fd, trama, MIDA_TRAMA);
+    if (bytes_escrits == MIDA_TRAMA) {
+        return 0;
+    } else {
+        return -1;
+    }
 }
 
 /***********************************************
@@ -80,8 +87,7 @@ int esperarSocket(int fd, int fd_finalitzacio, int escriure) {
     } else {
         FD_SET(fd, &lectura);
     }
-    if (select(maxim + 1, &lectura, &escriptura, NULL, NULL) < 0 ||
-        FD_ISSET(fd_finalitzacio, &lectura)) {
+    if (select(maxim + 1, &lectura, &escriptura, NULL, NULL) < 0 || FD_ISSET(fd_finalitzacio, &lectura)) {
         return -1;
     }
     return 1;
@@ -169,8 +175,7 @@ int rebreTramaAmbFinalitzacio(int fd, int fd_finalitzacio, unsigned char *trama)
 int enviarNackAmbFinalitzacio(int fd, int fd_finalitzacio, char *motiu) {
     unsigned char trama[MIDA_TRAMA];
 
-    if (crearTrama(trama, TIPUS_NACK, FLAG_RESPOSTA_ERROR,
-                   (unsigned char *)motiu, strlen(motiu)) != 0) {
+    if (crearTrama(trama, TIPUS_NACK, FLAG_RESPOSTA_ERROR,(unsigned char *)motiu, strlen(motiu)) != 0) {
         return -1;
     }
     return enviarTramaAmbFinalitzacio(fd, fd_finalitzacio, trama);

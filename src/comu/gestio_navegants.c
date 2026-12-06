@@ -150,13 +150,3 @@ int esperarNavegant(int fd_servidor, int fd_finalitzacio) {
     return resultat;
 }
 
-/***********************************************
- * @Finalitat: Rep una trama amb un sol read, vigilant abans la pipe de finalitzacio.
- * @Parametres: in: fd_navegant = socket; fd_finalitzacio = lectura de la pipe.
- *              out: trama = buffer de MIDA_TRAMA bytes.
- * @Retorn: Retorna 0 amb trama completa, 1 amb EOF inicial
- *          i -1 amb finalitzacio, error o lectura incompleta.
- ************************************************/
-int rebreTramaNavegant(int fd_navegant, int fd_finalitzacio, unsigned char *trama) {
-    return rebreTramaAmbFinalitzacio(fd_navegant, fd_finalitzacio, trama);
-}

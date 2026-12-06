@@ -442,7 +442,7 @@ void *atendreOdysseus(void *arg) {
     int resultat = 0, viatge_actual = 0, i = 0, te_assignacio = 0;
 
     free(arg);
-    if (rebreTramaNavegant(fd_navegant, fd_finalitzacio, trama) != 0) {
+    if (rebreTramaAmbFinalitzacio(fd_navegant, fd_finalitzacio, trama) != 0) {
         close(fd_navegant);
         finalitzarNavegant(control);
         return NULL;
@@ -497,7 +497,7 @@ void *atendreOdysseus(void *arg) {
         write(1, missatge, caracters_escrits);
         free(missatge);
     }
-    while (rebreTramaNavegant(fd_navegant, fd_finalitzacio, trama) == 0) {
+    while (rebreTramaAmbFinalitzacio(fd_navegant, fd_finalitzacio, trama) == 0) {
         if (trama[POSICIO_TIPUS] == TIPUS_NACK) {
             break;
         }

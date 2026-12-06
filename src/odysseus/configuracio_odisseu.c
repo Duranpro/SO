@@ -359,8 +359,7 @@ int guardarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
     if (longitud >= 0) {
         free(ruta);
     }
-    if (resultat == 0 && (write(fd, &configuracio->diners, sizeof(int)) != sizeof(int) ||
-        write(fd, &configuracio->nombre_aliments, sizeof(int)) != sizeof(int))) {
+    if (resultat == 0 && (write(fd, &configuracio->diners, sizeof(int)) != sizeof(int) || write(fd, &configuracio->nombre_aliments, sizeof(int)) != sizeof(int))) {
         resultat = -1;
     }
     for (i = 0; i < configuracio->nombre_aliments && resultat == 0; i++) {
@@ -424,8 +423,7 @@ int buidarFitxerOdysseus(ConfiguracioOdisseu *configuracio, char *nom_fitxer) {
 int descartarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
     int resultat = 0;
 
-    if (configuracio->fitxer_objecte[0] != '\0' &&
-        buidarFitxerOdysseus(configuracio, configuracio->fitxer_objecte) != 0) {
+    if (configuracio->fitxer_objecte[0] != '\0' && buidarFitxerOdysseus(configuracio, configuracio->fitxer_objecte) != 0) {
         resultat = -1;
     }
     /* Cal invalidar tambe l'estat anterior, desat abans de l'ultima racio. */

@@ -180,8 +180,7 @@ int gestionarCompraVenda(int fd_navegant, unsigned char *peticio, char *nom, Con
                 format_valid = 1;
             }
             quantitat = atoi(quantitat_text);
-            if (valida == 1 && quantitat > 0 && dades[0] != '\0' &&
-                strlen(dades) < MIDA_NOM_PRODUCTE && strcasecmp(dades, "MAP") != 0) {
+            if (valida == 1 && quantitat > 0 && dades[0] != '\0' && strlen(dades) < MIDA_NOM_PRODUCTE && strcasecmp(dades, "MAP") != 0) {
                 error = "Producte desconegut";
                 pthread_mutex_lock(mutex_stock);
                 for (i = 0; i < configuracio->nombre_productes; i++) {
@@ -412,15 +411,13 @@ void alliberarPlacaPort(EstatPort *port, int fd_navegant, pthread_mutex_t *mutex
  *              in/out: port, mutex_port = registre compartit dels atracats.
  * @Retorn: 0 amb DELIVER complet; -1 si rebutja o falla, per tancar la connexio.
  ************************************************/
-int gestionarDeliver(int fd_navegant, unsigned char *peticio, char *nom,
-                     ConfiguracioIlla *configuracio, EstatPort *port, pthread_mutex_t *mutex_port, int fd_finalitzacio) {
+int gestionarDeliver(int fd_navegant, unsigned char *peticio, char *nom, ConfiguracioIlla *configuracio, EstatPort *port, pthread_mutex_t *mutex_port, int fd_finalitzacio) {
     unsigned char resposta[MIDA_TRAMA];
     char dades[MIDA_DADES + 1], nom_fitxer[MIDA_DADES + 1], *ruta_fitxer = NULL;
     char *objecte = NULL, *missatge = NULL;
     int longitud = peticio[POSICIO_LONGITUD], i = 0, atracat = 0, resultat = 0;
 
-    if (peticio[POSICIO_TIPUS] != TIPUS_DELIVER || peticio[POSICIO_FLAGS] != FLAG_PETICIO ||
-        longitud < 1 || longitud > MIDA_DADES) {
+    if (peticio[POSICIO_TIPUS] != TIPUS_DELIVER || peticio[POSICIO_FLAGS] != FLAG_PETICIO || longitud < 1 || longitud > MIDA_DADES) {
         crearTrama(resposta, TIPUS_DELIVER, FLAG_RESPOSTA_ERROR, (unsigned char *)"INVALID_REQUEST", 15);
         enviarTramaAmbFinalitzacio(fd_navegant, fd_lectura_finalitzacio, resposta);
         return -1;
@@ -432,9 +429,7 @@ int gestionarDeliver(int fd_navegant, unsigned char *peticio, char *nom,
         *objecte = '\0';
         objecte++;
     }
-    if (objecte == NULL || objecte[0] == '\0' || strchr(objecte, '&') != NULL ||
-        (int)strlen(dades) + 1 + (int)strlen(objecte) != longitud ||
-        esNumero(dades) == 0 || atoi(dades) < 1) {
+    if (objecte == NULL || objecte[0] == '\0' || strchr(objecte, '&') != NULL || (int)strlen(dades) + 1 + (int)strlen(objecte) != longitud || esNumero(dades) == 0 || atoi(dades) < 1) {
         crearTrama(resposta, TIPUS_DELIVER, FLAG_RESPOSTA_ERROR, (unsigned char *)"INVALID_DATA", 12);
         enviarTramaAmbFinalitzacio(fd_navegant, fd_lectura_finalitzacio, resposta);
         return -1;
@@ -456,8 +451,7 @@ int gestionarDeliver(int fd_navegant, unsigned char *peticio, char *nom,
         write(1, missatge, longitud);
         free(missatge);
     }
-    if (rebreFitxerDesDeCapcalera(fd_navegant, NULL, configuracio->ruta_carpeta, "DELIVERY",
-                    FLAG_PETICIO, FLAG_DADES_PETICIO, nom_fitxer, fd_finalitzacio) != 0) {
+    if (rebreFitxerDesDeCapcalera(fd_navegant, NULL, configuracio->ruta_carpeta, "DELIVERY", FLAG_PETICIO, FLAG_DADES_PETICIO, nom_fitxer, fd_finalitzacio) != 0) {
         crearTrama(resposta, TIPUS_DELIVER, FLAG_RESPOSTA_ERROR, (unsigned char *)"DELIVERY_ERROR", 14);
         enviarTramaAmbFinalitzacio(fd_navegant, fd_lectura_finalitzacio, resposta);
         return -1;
@@ -470,8 +464,7 @@ int gestionarDeliver(int fd_navegant, unsigned char *peticio, char *nom,
     }
     longitud = asprintf(&ruta_fitxer, "%s/%s", configuracio->ruta_carpeta, nom_fitxer);
 
-    if (longitud < 1 || longitud >= MIDA_RUTA_FITXER ||
-        SPHRAGIS_sign_with_glyph(configuracio->nom, ruta_fitxer, ruta_fitxer) != SPHRAGIS_OK) {
+    if (longitud < 1 || longitud >= MIDA_RUTA_FITXER || SPHRAGIS_sign_with_glyph(configuracio->nom, ruta_fitxer, ruta_fitxer) != SPHRAGIS_OK) {
         if (longitud >= 0) {
             free(ruta_fitxer);
         }

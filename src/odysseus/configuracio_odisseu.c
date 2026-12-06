@@ -296,7 +296,11 @@ int carregarMapaEstat(int fd, ConfiguracioOdisseu *estat) {
             }
         }
     }
-    return strcmp(estat->illes_conegudes[0].nom, "Aeaea") == 0 ? 0 : -1;
+    if (strcmp(estat->illes_conegudes[0].nom, "Aeaea") == 0) {
+        return 0;
+    } else {
+        return -1;
+    }
 }
 
 /***********************************************

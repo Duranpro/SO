@@ -89,10 +89,7 @@ int main(int argc, char *argv[]) {
         fd_illa = -1;
     }
     /* Una entrega completada encara es pot cobrar, encara que no quedin recursos. */
-    if (finalitzar_programa == FINALITZACIO_MORT_AL_MAR ||
-        (finalitzar_programa == FINALITZACIO_CTRL_C && configuracio.diners == 0 &&
-         configuracio.te_viatge == 1 && configuracio.entrega_completada == 0 &&
-         consumirProvisions(&configuracio, 0) == 0)) {
+    if (finalitzar_programa == FINALITZACIO_MORT_AL_MAR ||(finalitzar_programa == FINALITZACIO_CTRL_C && configuracio.diners == 0 &&configuracio.te_viatge == 1 && configuracio.entrega_completada == 0 &&consumirProvisions(&configuracio, 0) == 0)) {
         if (descartarEstatOdysseus(&configuracio) != 0) {
             resultat = 1;
         }

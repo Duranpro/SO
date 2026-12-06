@@ -42,10 +42,13 @@ typedef struct {
  *
  ************************************************/
 void gestionarSigint(int senyal __attribute__((unused))) {
+    int error_anterior = errno;
     char avis = 'F';
 
     signal(SIGINT, SIG_IGN);
-    write(fd_avis_finalitzacio, &avis, 1);
+    while (write(fd_avis_finalitzacio, &avis, 1) < 0 && errno == EINTR) {
+    }
+    errno = error_anterior;
 }
 
 /***********************************************

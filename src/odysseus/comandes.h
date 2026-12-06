@@ -68,14 +68,10 @@ int executarClaim(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int fd_illa
 int desconnectarIthaca(int *fd_ithaca);
 int consumirProvisions(ConfiguracioOdisseu *configuracio, int quantitat);
 void avisarRacio(int senyal);
-int esperarPort(ConfiguracioOdisseu *configuracio, int *fd_illa, char *nom_illa,
-                int *finalitzar_programa);
-int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *desti,
-                int *finalitzar_programa);
-int executarSail(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_illa,
-                 char *desti, int *finalitzar_programa);
-int executarTerminal(int *finalitzar_programa, ConfiguracioOdisseu *configuracio,
-                     int *fd_ithaca, int *fd_illa);
+int esperarPort(ConfiguracioOdisseu *configuracio, int *fd_illa, char *nom_illa, int *finalitzar_programa);
+int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *desti, int *finalitzar_programa);
+int executarSail(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_illa,char *desti, int *finalitzar_programa);
+int executarTerminal(int *finalitzar_programa, ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_illa);
 int executarListMarket(ConfiguracioOdisseu *configuracio, int *fd_illa, char *nom_illa);
 int intercanviarAliments(int *fd_illa, int tipus, char *producte, int quantitat, int *import);
 int executarBuy(ConfiguracioOdisseu *configuracio, int *fd_illa, char *producte, int quantitat);

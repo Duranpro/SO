@@ -144,8 +144,7 @@ int mostrarStatus(ConfiguracioOdisseu *configuracio) {
     write(1, missatge, longitud);
     free(missatge);
     for (i = 0; i < configuracio->nombre_aliments; i++) {
-        longitud = asprintf(&missatge, "%s: %d kg\n", configuracio->aliments[i].nom,
-                             configuracio->aliments[i].quantitat);
+        longitud = asprintf(&missatge, "%s: %d kg\n", configuracio->aliments[i].nom, configuracio->aliments[i].quantitat);
         if (longitud < 0) {
             return -1;
         }
@@ -159,9 +158,7 @@ int mostrarStatus(ConfiguracioOdisseu *configuracio) {
     write(1, missatge, longitud);
     free(missatge);
     if (configuracio->te_viatge == 1) {
-        longitud = asprintf(&missatge, "Current voyage: %s -> %s\nReward: %d\n",
-                             configuracio->viatge_actiu.nom_objecte, configuracio->viatge_actiu.illa_desti,
-                             configuracio->viatge_actiu.recompensa);
+        longitud = asprintf(&missatge, "Current voyage: %s -> %s\nReward: %d\n", configuracio->viatge_actiu.nom_objecte, configuracio->viatge_actiu.illa_desti, configuracio->viatge_actiu.recompensa);
     } else {
         longitud = asprintf(&missatge, "Current voyage: None\n");
     }
@@ -266,11 +263,7 @@ int executarBuyMap(ConfiguracioOdisseu *configuracio, int *fd_illa, int quantita
             camps[nombre_camps++] = camp;
             camp = strtok(NULL, "&");
         }
-        if (nombre_camps != 7 || camp != NULL || strcmp(camps[0], "OK") != 0 ||
-            strcmp(camps[1], "50") != 0 || !esNumero(camps[2]) || strlen(camps[2]) != 1 ||
-            atoi(camps[2]) != index || !esNumero(camps[3]) || strlen(camps[3]) != 1 ||
-            atoi(camps[3]) < index || atoi(camps[3]) > MAX_ILLES || !esNumero(camps[6]) ||
-            strlen(camps[6]) > 5) {
+        if (nombre_camps != 7 || camp != NULL || strcmp(camps[0], "OK") != 0 ||strcmp(camps[1], "50") != 0 || !esNumero(camps[2]) || strlen(camps[2]) != 1 ||atoi(camps[2]) != index || !esNumero(camps[3]) || strlen(camps[3]) != 1 ||atoi(camps[3]) < index || atoi(camps[3]) > MAX_ILLES || !esNumero(camps[6]) ||strlen(camps[6]) > 5) {
             enviarNack(*fd_illa, "INVALID_DATA");
             resultat = -1;
             break;
@@ -295,8 +288,7 @@ int executarBuyMap(ConfiguracioOdisseu *configuracio, int *fd_illa, int quantita
     if (resultat == 0) {
         configuracio->diners -= 50;
         guardarEstatOdysseus(configuracio);
-        if (asprintf(&missatge, "Bought the map of %s for 50 gold.\nNew routes have been charted.\n",
-                  configuracio->ubicacio_actual) < 0) {
+        if (asprintf(&missatge, "Bought the map of %s for 50 gold.\nNew routes have been charted.\n", configuracio->ubicacio_actual) < 0) {
             return -1;
         }
         resultat = escriureMissatge(missatge);
@@ -351,8 +343,7 @@ int sortirIlla(ConfiguracioOdisseu *configuracio, int *fd_illa) {
         }
         resultat = -1;
     }
-    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-        trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
         enviarNack(*fd_illa, "INVALID_FLAGS");
         resultat = -1;
     }
@@ -416,8 +407,7 @@ int executarListMarket(ConfiguracioOdisseu *configuracio, int *fd_illa, char *no
             }
             resultat = -1;
         }
-        if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-            trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+        if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
             enviarNack(*fd_illa, "INVALID_FLAGS");
             resultat = -1;
         }
@@ -532,8 +522,7 @@ int intercanviarAliments(int *fd_illa, int tipus, char *producte, int quantitat,
     if (longitud < 0) {
         return -1;
     }
-    if (crearTrama(trama, tipus, FLAG_PETICIO, (unsigned char *)peticio, longitud) == 0 &&
-        enviarTrama(*fd_illa, trama) == 0) {
+    if (crearTrama(trama, tipus, FLAG_PETICIO, (unsigned char *)peticio, longitud) == 0 && enviarTrama(*fd_illa, trama) == 0) {
         resultat = rebreTramaAmbFinalitzacio(*fd_illa, -1, trama);
     }
     free(peticio);
@@ -543,8 +532,7 @@ int intercanviarAliments(int *fd_illa, int tipus, char *producte, int quantitat,
         }
         resultat = -1;
     }
-    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-        trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
         enviarNack(*fd_illa, "INVALID_FLAGS");
         resultat = -1;
     }
@@ -556,9 +544,7 @@ int intercanviarAliments(int *fd_illa, int tipus, char *producte, int quantitat,
         longitud = trama[POSICIO_LONGITUD];
         memcpy(dades, trama + POSICIO_DADES, longitud);
         dades[longitud] = '\0';
-        if ((int)strlen(dades) != longitud ||
-            (trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK &&
-             (dades[0] == '&' || dades[longitud - 1] == '&' || teSeparadorsSeguits(dades) == 1))) {
+        if ((int)strlen(dades) != longitud || (trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK && (dades[0] == '&' || dades[longitud - 1] == '&' || teSeparadorsSeguits(dades) == 1))) {
             enviarNack(*fd_illa, "INVALID_DATA");
             resultat = -1;
         }
@@ -574,9 +560,7 @@ int intercanviarAliments(int *fd_illa, int tipus, char *producte, int quantitat,
         nom = strtok(NULL, "&");
         kg = strtok(NULL, "&");
         or = strtok(NULL, "&");
-        if (resultat == 0 && trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK && estat != NULL && nom != NULL &&
-            kg != NULL && or != NULL && strtok(NULL, "&") == NULL && strcmp(estat, "OK") == 0 &&
-            strcmp(nom, producte) == 0 && esNumero(kg) && atoi(kg) == quantitat && esNumero(or)) {
+        if (resultat == 0 && trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK && estat != NULL && nom != NULL && kg != NULL && or != NULL && strtok(NULL, "&") == NULL && strcmp(estat, "OK") == 0 && strcmp(nom, producte) == 0 && esNumero(kg) && atoi(kg) == quantitat && esNumero(or)) {
             *import = atoi(or);
             return 1;
 
@@ -627,8 +611,7 @@ int executarBuy(ConfiguracioOdisseu *configuracio, int *fd_illa, char *producte,
             return escriureMissatge("Error: producte desconegut o mercat no disponible.\n");
         }
     }
-    if (configuracio->mercat_actual[index_mercat].preu > 0 &&
-        quantitat > configuracio->diners / configuracio->mercat_actual[index_mercat].preu) {
+    if (configuracio->mercat_actual[index_mercat].preu > 0 && quantitat > configuracio->diners / configuracio->mercat_actual[index_mercat].preu) {
         return escriureMissatge("Error: diners insuficients.\n");
     }
     cost = quantitat * configuracio->mercat_actual[index_mercat].preu;
@@ -1014,10 +997,8 @@ int connectarIthaca(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_i
         return 0;
     }
     longitud = strlen(configuracio->nom);
-    if (longitud > 0 && crearTrama(trama, TIPUS_CONNECT_ITHACA, FLAG_PETICIO,
-                                  (unsigned char *)configuracio->nom, longitud) == 0) {
-        *fd_ithaca = connectarServidor(configuracio->ip_itaca,
-                                       configuracio->port_itaca);
+    if (longitud > 0 && crearTrama(trama, TIPUS_CONNECT_ITHACA, FLAG_PETICIO,(unsigned char *)configuracio->nom, longitud) == 0) {
+        *fd_ithaca = connectarServidor(configuracio->ip_itaca, configuracio->port_itaca);
         if (*fd_ithaca >= 0 && enviarTrama(*fd_ithaca, trama) == 0) {
             resultat = rebreTramaAmbFinalitzacio(*fd_ithaca, -1, trama);
         }
@@ -1097,8 +1078,7 @@ int executarListVoyages(ConfiguracioOdisseu *configuracio, int *fd_ithaca) {
                 }
                 resultat = -1;
             }
-            if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-                trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+            if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
                 enviarNack(*fd_ithaca, "INVALID_FLAGS");
                 resultat = -1;
             }
@@ -1122,8 +1102,7 @@ int executarListVoyages(ConfiguracioOdisseu *configuracio, int *fd_ithaca) {
                 free(missatge);
                 return resultat;
             }
-            if (trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK || (int)strlen(dades) != longitud ||
-                dades[0] == '&' || dades[longitud - 1] == '&' || teSeparadorsSeguits(dades) == 1) {
+            if (trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK || (int)strlen(dades) != longitud ||dades[0] == '&' || dades[longitud - 1] == '&' || teSeparadorsSeguits(dades) == 1) {
                 enviarNack(*fd_ithaca, "INVALID_DATA");
                 break;
             }
@@ -1135,10 +1114,7 @@ int executarListVoyages(ConfiguracioOdisseu *configuracio, int *fd_ithaca) {
                 camps[i] = camp;
                 camp = strtok(NULL, "&");
             }
-            if (i != 6 || camp != NULL || esNumero(camps[0]) == 0 ||
-                esNumero(camps[1]) == 0 || esNumero(camps[2]) == 0 ||
-                esNumero(camps[5]) == 0 || atoi(camps[0]) != index ||
-                atoi(camps[1]) <= 0 || atoi(camps[2]) <= 0) {
+            if (i != 6 || camp != NULL || esNumero(camps[0]) == 0 ||esNumero(camps[1]) == 0 || esNumero(camps[2]) == 0 || esNumero(camps[5]) == 0 || atoi(camps[0]) != index ||atoi(camps[1]) <= 0 || atoi(camps[2]) <= 0) {
                 enviarNack(*fd_ithaca, "INVALID_DATA");
                 break;
             }
@@ -1158,8 +1134,7 @@ int executarListVoyages(ConfiguracioOdisseu *configuracio, int *fd_ithaca) {
                 break;
             }
             viatges[index - 1] = atoi(camps[2]);
-            if (asprintf(&missatge, "%s. %s -> %s [%s]\n",
-                      camps[2], camps[3], camps[4], camps[5]) < 0) {
+            if (asprintf(&missatge, "%s. %s -> %s [%s]\n", camps[2], camps[3], camps[4], camps[5]) < 0) {
                 free(viatges);
                 return -1;
             }
@@ -1219,8 +1194,7 @@ int executarAccept(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int identi
     if (longitud < 0) {
         return -1;
     }
-    if (crearTrama(trama, TIPUS_ACCEPT, FLAG_PETICIO, (unsigned char *)peticio, longitud) == 0 &&
-        enviarTrama(*fd_ithaca, trama) == 0) {
+    if (crearTrama(trama, TIPUS_ACCEPT, FLAG_PETICIO, (unsigned char *)peticio, longitud) == 0 && enviarTrama(*fd_ithaca, trama) == 0) {
         resultat = rebreTramaAmbFinalitzacio(*fd_ithaca, -1, trama);
     }
     free(peticio);
@@ -1230,8 +1204,7 @@ int executarAccept(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int identi
         }
         resultat = -1;
     }
-    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-        trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
         enviarNack(*fd_ithaca, "INVALID_FLAGS");
         resultat = -1;
     }
@@ -1251,27 +1224,22 @@ int executarAccept(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int identi
             free(missatge);
             return resultat;
         }
-        if (trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK && (int)strlen(dades) == longitud &&
-            dades[0] != '&' && dades[longitud - 1] != '&' && teSeparadorsSeguits(dades) == 0) {
+        if (trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK && (int)strlen(dades) == longitud &&dades[0] != '&' && dades[longitud - 1] != '&' && teSeparadorsSeguits(dades) == 0) {
             camp = strtok(dades, "&");
             for (i = 0; i < 5 && camp != NULL; i++) {
                 camps[i] = camp;
                 camp = strtok(NULL, "&");
             }
-            if (i == 5 && camp == NULL && strcmp(camps[0], "OK") == 0 &&
-                esNumero(camps[1]) == 1 && atoi(camps[1]) == identificador &&
-                esNumero(camps[4]) == 1) {
+            if (i == 5 && camp == NULL && strcmp(camps[0], "OK") == 0 && esNumero(camps[1]) == 1 && atoi(camps[1]) == identificador &&esNumero(camps[4]) == 1) {
                 viatge.identificador = identificador;
                 viatge.recompensa = atoi(camps[4]);
-                if (copiarText(&viatge.nom_objecte, camps[2]) == 0 &&
-                    copiarText(&viatge.illa_desti, camps[3]) == 0) {
+                if (copiarText(&viatge.nom_objecte, camps[2]) == 0 &&copiarText(&viatge.illa_desti, camps[3]) == 0) {
                     configuracio->viatge_actiu = viatge;
                     configuracio->te_viatge = 1;
                     configuracio->entrega_completada = 0;
                     configuracio->fitxer_objecte[0] = '\0';
                     guardarEstatOdysseus(configuracio);
-                    if (asprintf(&missatge, "Voyage %d accepted.\nDestination: %s.\n",
-                              identificador, viatge.illa_desti) < 0) {
+                    if (asprintf(&missatge, "Voyage %d accepted.\nDestination: %s.\n",identificador, viatge.illa_desti) < 0) {
                         return -1;
                     }
                     resultat = escriureMissatge(missatge);
@@ -1282,9 +1250,7 @@ int executarAccept(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int identi
                         return resultat;
                     }
                     /* El receptor nomes desa el nom despres de validar mida, MD5 i ACK. */
-                    if (rebreFitxerDesDeCapcalera(*fd_ithaca, NULL, configuracio->ruta_carpeta, "OBJECT",
-                                    FLAG_RESPOSTA_OK, FLAG_DADES_RESPOSTA,
-                                    configuracio->fitxer_objecte, -1) != 0) {
+                    if (rebreFitxerDesDeCapcalera(*fd_ithaca, NULL, configuracio->ruta_carpeta, "OBJECT",FLAG_RESPOSTA_OK, FLAG_DADES_RESPOSTA,configuracio->fitxer_objecte, -1) != 0) {
                         close(*fd_ithaca);
                         *fd_ithaca = -1;
                         free(configuracio->viatge_actiu.nom_objecte);
@@ -1341,8 +1307,7 @@ int desconnectarIthaca(int *fd_ithaca) {
         }
         resultat = -1;
     }
-    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-        trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
         enviarNack(*fd_ithaca, "INVALID_FLAGS");
         resultat = -1;
     }
@@ -1492,8 +1457,7 @@ int esperarPortAmbAlarma(ConfiguracioOdisseu *configuracio, int *fd_illa, char *
                 }
                 resultat = -1;
             }
-            if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-                trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+            if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
                 enviarNack(fd_espera, "INVALID_FLAGS");
                 resultat = -1;
             }
@@ -1501,8 +1465,7 @@ int esperarPortAmbAlarma(ConfiguracioOdisseu *configuracio, int *fd_illa, char *
                 enviarNack(fd_espera, "INVALID_LENGTH");
                 resultat = -1;
             }
-            if (resultat != 0 || trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK ||
-                trama[POSICIO_LONGITUD] != 6) {
+            if (resultat != 0 || trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK ||trama[POSICIO_LONGITUD] != 6) {
                 if (resultat == 0 && trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK) {
                     enviarNack(fd_espera, "INVALID_LENGTH");
                 }
@@ -1579,8 +1542,7 @@ int esperarPort(ConfiguracioOdisseu *configuracio, int *fd_illa, char *nom_illa,
     }
     alarm(5);
 
-    resultat = esperarPortAmbAlarma(configuracio, fd_illa, nom_illa, finalitzar_programa,
-                                     avis_racio[0], fd_maxim);
+    resultat = esperarPortAmbAlarma(configuracio, fd_illa, nom_illa, finalitzar_programa,avis_racio[0], fd_maxim);
     alarm(0);
     fd_avis_racio = -1;
     close(avis_racio[0]);
@@ -1598,8 +1560,7 @@ int esperarPort(ConfiguracioOdisseu *configuracio, int *fd_illa, char *nom_illa,
  * @Retorn: Retorna 1 si atraca al desti del viatge, 0 altrament i -1 si falla la sortida.
  *
  ************************************************/
-int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *desti,
-                int *finalitzar_programa) {
+int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *desti, int *finalitzar_programa) {
     unsigned char trama[MIDA_TRAMA];
     char dades[MIDA_DADES + 1];
     char *missatge = NULL;
@@ -1609,8 +1570,7 @@ int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *d
     configuracio->mercat_actual = NULL;
     configuracio->num_productes_mercat = 0;
     longitud = strlen(configuracio->nom);
-    if (crearTrama(trama, TIPUS_ARRIBADA_ILLA, FLAG_PETICIO,
-                   (unsigned char *)configuracio->nom, longitud) != 0) {
+    if (crearTrama(trama, TIPUS_ARRIBADA_ILLA, FLAG_PETICIO,(unsigned char *)configuracio->nom, longitud) != 0) {
         return escriureMissatge("Error: nom d'Odysseus invalid.\n");
     }
     *fd_illa = connectarServidor(desti->ip, desti->port);
@@ -1622,8 +1582,7 @@ int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *d
             }
             resultat = -1;
         }
-        if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-            trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+        if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
             enviarNack(*fd_illa, "INVALID_FLAGS");
             resultat = -1;
         }
@@ -1663,8 +1622,7 @@ int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *d
                     if (resultat != 0) {
                         return resultat;
                     }
-                    if (*fd_illa >= 0 && *finalitzar_programa == 0 && configuracio->te_viatge == 1 &&
-                        strcasecmp(configuracio->ubicacio_actual, configuracio->viatge_actiu.illa_desti) == 0) {
+                    if (*fd_illa >= 0 && *finalitzar_programa == 0 && configuracio->te_viatge == 1 &&strcasecmp(configuracio->ubicacio_actual, configuracio->viatge_actiu.illa_desti) == 0) {
                         /* Arribar no lliura l'objecte ni canvia el viatge o els diners. */
                         return 1;
                     }
@@ -1699,19 +1657,21 @@ int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *d
  * @Retorn: Retorna 0 si pot mostrar el resultat i -1 si falla la sortida.
  *
  ************************************************/
-int executarSail(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_illa,
-                 char *desti, int *finalitzar_programa) {
+int executarSail(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_illa, char *desti, int *finalitzar_programa) {
     char *missatge = NULL;
     int index_desti = -1, longitud = 0, resultat = 0;
 
     if (configuracio->te_viatge == 1 && configuracio->fitxer_objecte[0] == '\0') {
         return escriureMissatge("Error: no es pot navegar amb una missio activa sense l'objecte rebut.\n");
     }
-    if (*fd_ithaca < 0 && *fd_illa < 0 &&
-        strcasecmp(configuracio->ubicacio_actual, desti) == 0 &&
-        buscarIllaConeguda(configuracio, desti) >= 0) {
+    if (*fd_ithaca < 0 && *fd_illa < 0 &&strcasecmp(configuracio->ubicacio_actual, desti) == 0 &&buscarIllaConeguda(configuracio, desti) >= 0) {
         index_desti = buscarIllaConeguda(configuracio, desti);
-        return arribarIlla(configuracio, fd_illa, &configuracio->illes_conegudes[index_desti], finalitzar_programa) < 0 ? -1 : 0;
+        resultat = arribarIlla(configuracio, fd_illa, &configuracio->illes_conegudes[index_desti], finalitzar_programa);
+        if (resultat < 0) {
+            return -1;
+        } else {
+            return 0;
+        }
     }
     if (strcasecmp(configuracio->ubicacio_actual, "Ithaca") == 0) {
         if (strcasecmp(desti, "Aeaea") == 0) {
@@ -1776,8 +1736,7 @@ int executarDeliver(ConfiguracioOdisseu *configuracio, int *fd_illa) {
     if (*fd_illa < 0 || strcasecmp(configuracio->ubicacio_actual, configuracio->viatge_actiu.illa_desti) != 0) {
         return escriureMissatge("Error: cal estar atracat a l'illa de desti.\n");
     }
-    longitud = asprintf(&ruta_objecte, "%s/%s",
-                        configuracio->ruta_carpeta, configuracio->fitxer_objecte);
+    longitud = asprintf(&ruta_objecte, "%s/%s", configuracio->ruta_carpeta, configuracio->fitxer_objecte);
 
     if (longitud < 1 || longitud >= MIDA_RUTA_FITXER || obtenirMidaFitxer(ruta_objecte) <= 0) {
         if (longitud >= 0) {
@@ -1785,8 +1744,7 @@ int executarDeliver(ConfiguracioOdisseu *configuracio, int *fd_illa) {
         }
         return escriureMissatge("Error: no es pot obrir l'Object rebut.\n");
     }
-    longitud = asprintf(&dades, "%d&%s",
-                        configuracio->viatge_actiu.identificador, configuracio->viatge_actiu.nom_objecte);
+    longitud = asprintf(&dades, "%d&%s", configuracio->viatge_actiu.identificador, configuracio->viatge_actiu.nom_objecte);
 
     if (longitud < 1 || longitud > MIDA_DADES) {
         free(ruta_objecte);
@@ -1795,8 +1753,7 @@ int executarDeliver(ConfiguracioOdisseu *configuracio, int *fd_illa) {
         }
         return escriureMissatge("Error: dades DELIVER massa llargues.\n");
     }
-    if (asprintf(&missatge, "Delivering %s to %s...\n", configuracio->viatge_actiu.nom_objecte,
-                 configuracio->ubicacio_actual) < 0) {
+    if (asprintf(&missatge, "Delivering %s to %s...\n", configuracio->viatge_actiu.nom_objecte, configuracio->ubicacio_actual) < 0) {
         free(ruta_objecte);
         free(dades);
         return -1;
@@ -1805,9 +1762,7 @@ int executarDeliver(ConfiguracioOdisseu *configuracio, int *fd_illa) {
     free(missatge);
     configuracio->entrega_completada = 0;
     guardarEstatOdysseus(configuracio);
-    if (crearTrama(trama, TIPUS_DELIVER, FLAG_PETICIO, (unsigned char *)dades, longitud) != 0 ||
-        enviarTrama(*fd_illa, trama) != 0 ||
-        enviarFitxer(*fd_illa, ruta_objecte, "DELIVERY", FLAG_PETICIO, FLAG_DADES_PETICIO, -1) != 0) {
+    if (crearTrama(trama, TIPUS_DELIVER, FLAG_PETICIO, (unsigned char *)dades, longitud) != 0 ||enviarTrama(*fd_illa, trama) != 0 ||enviarFitxer(*fd_illa, ruta_objecte, "DELIVERY", FLAG_PETICIO, FLAG_DADES_PETICIO, -1) != 0) {
         free(ruta_objecte);
         free(dades);
         close(*fd_illa);
@@ -1827,8 +1782,7 @@ int executarDeliver(ConfiguracioOdisseu *configuracio, int *fd_illa) {
         /* El fitxer original es reempla�a: un error ja no garanteix un Object valid. */
         configuracio->fitxer_objecte[0] = '\0';
         guardarEstatOdysseus(configuracio);
-        resultat = rebreFitxerDesDeCapcalera(*fd_illa, trama, configuracio->ruta_carpeta,
-                                             "SIGNED", FLAG_RESPOSTA_OK, FLAG_DADES_RESPOSTA, nom_fitxer, -1);
+        resultat = rebreFitxerDesDeCapcalera(*fd_illa, trama, configuracio->ruta_carpeta, "SIGNED", FLAG_RESPOSTA_OK, FLAG_DADES_RESPOSTA, nom_fitxer, -1);
         if (resultat == 0) {
             strcpy(configuracio->fitxer_objecte, nom_fitxer);
             signat = 1;
@@ -1837,9 +1791,7 @@ int executarDeliver(ConfiguracioOdisseu *configuracio, int *fd_illa) {
             resultat = rebreTramaAmbFinalitzacio(*fd_illa, -1, trama);
         }
     }
-    if (signat == 1 && resultat == 0 && trama[POSICIO_TIPUS] == TIPUS_DELIVER &&
-        trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK && trama[POSICIO_LONGITUD] == 2 &&
-        trama[POSICIO_DADES] == 'O' && trama[POSICIO_DADES + 1] == 'K') {
+    if (signat == 1 && resultat == 0 && trama[POSICIO_TIPUS] == TIPUS_DELIVER && trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK && trama[POSICIO_LONGITUD] == 2 && trama[POSICIO_DADES] == 'O' && trama[POSICIO_DADES + 1] == 'K') {
         configuracio->entrega_completada = 1;
         guardarEstatOdysseus(configuracio);
         if (asprintf(&missatge, "Delivery completed.\nThe mark of %s has been obtained.\n", configuracio->ubicacio_actual) < 0) {
@@ -1865,8 +1817,7 @@ int executarClaim(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int fd_illa
     char dades[MIDA_DADES + 1], *ruta_objecte = NULL, *missatge = NULL;
     int longitud = 0, resultat = -1, recompensa = 0;
 
-    if (*fd_ithaca < 0 || fd_illa >= 0 || strcasecmp(configuracio->ubicacio_actual, "Ithaca") != 0 ||
-        configuracio->te_viatge == 0 || configuracio->fitxer_objecte[0] == '\0' || configuracio->entrega_completada != 1) {
+    if (*fd_ithaca < 0 || fd_illa >= 0 || strcasecmp(configuracio->ubicacio_actual, "Ithaca") != 0 ||configuracio->te_viatge == 0 || configuracio->fitxer_objecte[0] == '\0' || configuracio->entrega_completada != 1) {
         return escriureMissatge("Error: cal tornar a Ithaca amb un DELIVER complet.\n");
     }
     longitud = asprintf(&ruta_objecte, "%s/%s", configuracio->ruta_carpeta, configuracio->fitxer_objecte);
@@ -1899,15 +1850,13 @@ int executarClaim(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int fd_illa
         resultat = -1;
     }
     free(ruta_objecte);
-    if (resultat == 0 && trama[POSICIO_TIPUS] == TIPUS_CLAIM && trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK &&
-        trama[POSICIO_LONGITUD] >= 4 && trama[POSICIO_LONGITUD] <= MIDA_DADES) {
+    if (resultat == 0 && trama[POSICIO_TIPUS] == TIPUS_CLAIM && trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK &&trama[POSICIO_LONGITUD] >= 4 && trama[POSICIO_LONGITUD] <= MIDA_DADES) {
         longitud = trama[POSICIO_LONGITUD];
         memcpy(dades, trama + POSICIO_DADES, longitud);
         dades[longitud] = '\0';
         if ((int)strlen(dades) == longitud && strncmp(dades, "OK&", 3) == 0 && esNumero(dades + 3) == 1) {
             recompensa = atoi(dades + 3);
-            longitud = asprintf(&missatge, "Glyph of %s verified.\nVoyage %d completed.\nReward received: %d gold.\n",
-                                configuracio->viatge_actiu.illa_desti, configuracio->viatge_actiu.identificador, recompensa);
+            longitud = asprintf(&missatge, "Glyph of %s verified.\nVoyage %d completed.\nReward received: %d gold.\n",configuracio->viatge_actiu.illa_desti, configuracio->viatge_actiu.identificador, recompensa);
             configuracio->diners += recompensa;
             free(configuracio->viatge_actiu.nom_objecte);
             free(configuracio->viatge_actiu.illa_desti);

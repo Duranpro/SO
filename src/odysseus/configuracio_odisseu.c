@@ -236,10 +236,7 @@ int guardarMapaEstat(int fd, ConfiguracioOdisseu *configuracio) {
     }
     for (i = 0; i < configuracio->num_illes_conegudes; i++) {
         illa = &configuracio->illes_conegudes[i];
-        if (write(fd, illa->nom, MIDA_NOM_ILLA) != MIDA_NOM_ILLA ||
-            write(fd, illa->ip, MIDA_IP) != MIDA_IP ||
-            write(fd, &illa->port, sizeof(int)) != sizeof(int) ||
-            write(fd, &illa->num_connexions, sizeof(int)) != sizeof(int)) {
+        if (write(fd, illa->nom, MIDA_NOM_ILLA) != MIDA_NOM_ILLA ||write(fd, illa->ip, MIDA_IP) != MIDA_IP || write(fd, &illa->port, sizeof(int)) != sizeof(int) ||write(fd, &illa->num_connexions, sizeof(int)) != sizeof(int)) {
             return -1;
         }
         for (j = 0; j < illa->num_connexions; j++) {
@@ -259,26 +256,18 @@ int guardarMapaEstat(int fd, ConfiguracioOdisseu *configuracio) {
 int guardarEstatLogic(int fd, ConfiguracioOdisseu *configuracio) {
     char objecte[MIDA_NOM_FITXER] = {0}, desti[MIDA_NOM_ILLA] = {0};
 
-    if (write(fd, &configuracio->te_viatge, sizeof(int)) != sizeof(int) ||
-        write(fd, &configuracio->entrega_completada, sizeof(int)) != sizeof(int) ||
-        write(fd, configuracio->ubicacio_actual, MIDA_NOM_ILLA) != MIDA_NOM_ILLA ||
-        guardarMapaEstat(fd, configuracio) != 0) {
+    if (write(fd, &configuracio->te_viatge, sizeof(int)) != sizeof(int) || write(fd, &configuracio->entrega_completada, sizeof(int)) != sizeof(int) || write(fd, configuracio->ubicacio_actual, MIDA_NOM_ILLA) != MIDA_NOM_ILLA ||guardarMapaEstat(fd, configuracio) != 0) {
         return -1;
     }
     if (configuracio->te_viatge == 0) {
         return 0;
     }
-    if (strlen(configuracio->viatge_actiu.nom_objecte) >= sizeof(objecte) ||
-        strlen(configuracio->viatge_actiu.illa_desti) >= sizeof(desti)) {
+    if (strlen(configuracio->viatge_actiu.nom_objecte) >= sizeof(objecte) || strlen(configuracio->viatge_actiu.illa_desti) >= sizeof(desti)) {
         return -1;
     }
     strcpy(objecte, configuracio->viatge_actiu.nom_objecte);
     strcpy(desti, configuracio->viatge_actiu.illa_desti);
-    if (write(fd, &configuracio->viatge_actiu.identificador, sizeof(int)) != sizeof(int) ||
-        write(fd, &configuracio->viatge_actiu.recompensa, sizeof(int)) != sizeof(int) ||
-        write(fd, objecte, sizeof(objecte)) != sizeof(objecte) ||
-        write(fd, desti, sizeof(desti)) != sizeof(desti) ||
-        write(fd, configuracio->fitxer_objecte, MIDA_NOM_FITXER) != MIDA_NOM_FITXER) {
+    if (write(fd, &configuracio->viatge_actiu.identificador, sizeof(int)) != sizeof(int) ||write(fd, &configuracio->viatge_actiu.recompensa, sizeof(int)) != sizeof(int) || write(fd, objecte, sizeof(objecte)) != sizeof(objecte) ||write(fd, desti, sizeof(desti)) != sizeof(desti) ||write(fd, configuracio->fitxer_objecte, MIDA_NOM_FITXER) != MIDA_NOM_FITXER) {
         return -1;
     }
     return 0;
@@ -293,25 +282,16 @@ int carregarMapaEstat(int fd, ConfiguracioOdisseu *estat) {
     int i = 0, j = 0;
     IllaConeguda *illa = NULL;
 
-    if (read(fd, &estat->num_illes_conegudes, sizeof(int)) != sizeof(int) ||
-        estat->num_illes_conegudes < 1 || estat->num_illes_conegudes > MAX_ILLES) {
+    if (read(fd, &estat->num_illes_conegudes, sizeof(int)) != sizeof(int) || estat->num_illes_conegudes < 1 || estat->num_illes_conegudes > MAX_ILLES) {
         return -1;
     }
     for (i = 0; i < estat->num_illes_conegudes; i++) {
         illa = &estat->illes_conegudes[i];
-        if (read(fd, illa->nom, MIDA_NOM_ILLA) != MIDA_NOM_ILLA ||
-            read(fd, illa->ip, MIDA_IP) != MIDA_IP ||
-            read(fd, &illa->port, sizeof(int)) != sizeof(int) ||
-            read(fd, &illa->num_connexions, sizeof(int)) != sizeof(int) ||
-            illa->nom[0] == '\0' || illa->nom[MIDA_NOM_ILLA - 1] != '\0' ||
-            illa->ip[0] == '\0' || illa->ip[MIDA_IP - 1] != '\0' ||
-            illa->port < 1 || illa->port > 65535 ||
-            illa->num_connexions < 0 || illa->num_connexions >= MAX_ILLES) {
+        if (read(fd, illa->nom, MIDA_NOM_ILLA) != MIDA_NOM_ILLA || read(fd, illa->ip, MIDA_IP) != MIDA_IP ||read(fd, &illa->port, sizeof(int)) != sizeof(int) ||read(fd, &illa->num_connexions, sizeof(int)) != sizeof(int) ||illa->nom[0] == '\0' || illa->nom[MIDA_NOM_ILLA - 1] != '\0' || illa->ip[0] == '\0' || illa->ip[MIDA_IP - 1] != '\0' ||illa->port < 1 || illa->port > 65535 ||illa->num_connexions < 0 || illa->num_connexions >= MAX_ILLES) {
             return -1;
         }
         for (j = 0; j < illa->num_connexions; j++) {
-            if (read(fd, illa->connexions[j], MIDA_NOM_ILLA) != MIDA_NOM_ILLA ||
-                illa->connexions[j][0] == '\0' || illa->connexions[j][MIDA_NOM_ILLA - 1] != '\0') {
+            if (read(fd, illa->connexions[j], MIDA_NOM_ILLA) != MIDA_NOM_ILLA || illa->connexions[j][0] == '\0' || illa->connexions[j][MIDA_NOM_ILLA - 1] != '\0') {
                 return -1;
             }
         }
@@ -327,20 +307,10 @@ int carregarMapaEstat(int fd, ConfiguracioOdisseu *estat) {
 int carregarViatgeEstat(int fd, ConfiguracioOdisseu *estat) {
     char objecte[MIDA_NOM_FITXER], desti[MIDA_NOM_ILLA];
 
-    if (read(fd, &estat->viatge_actiu.identificador, sizeof(int)) != sizeof(int) ||
-        read(fd, &estat->viatge_actiu.recompensa, sizeof(int)) != sizeof(int) ||
-        read(fd, objecte, sizeof(objecte)) != sizeof(objecte) ||
-        read(fd, desti, sizeof(desti)) != sizeof(desti) ||
-        read(fd, estat->fitxer_objecte, MIDA_NOM_FITXER) != MIDA_NOM_FITXER ||
-        estat->viatge_actiu.identificador < 1 || estat->viatge_actiu.recompensa < 0 ||
-        objecte[0] == '\0' || objecte[MIDA_NOM_FITXER - 1] != '\0' ||
-        desti[0] == '\0' || desti[MIDA_NOM_ILLA - 1] != '\0' ||
-        estat->fitxer_objecte[MIDA_NOM_FITXER - 1] != '\0' ||
-        (estat->entrega_completada && estat->fitxer_objecte[0] == '\0')) {
+    if (read(fd, &estat->viatge_actiu.identificador, sizeof(int)) != sizeof(int) || read(fd, &estat->viatge_actiu.recompensa, sizeof(int)) != sizeof(int) ||read(fd, objecte, sizeof(objecte)) != sizeof(objecte) || read(fd, desti, sizeof(desti)) != sizeof(desti) || read(fd, estat->fitxer_objecte, MIDA_NOM_FITXER) != MIDA_NOM_FITXER ||estat->viatge_actiu.identificador < 1 || estat->viatge_actiu.recompensa < 0 ||objecte[0] == '\0' || objecte[MIDA_NOM_FITXER - 1] != '\0' ||desti[0] == '\0' || desti[MIDA_NOM_ILLA - 1] != '\0' || estat->fitxer_objecte[MIDA_NOM_FITXER - 1] != '\0' || (estat->entrega_completada && estat->fitxer_objecte[0] == '\0')) {
         return -1;
     }
-    if (copiarText(&estat->viatge_actiu.nom_objecte, objecte) != 0 ||
-        copiarText(&estat->viatge_actiu.illa_desti, desti) != 0) {
+    if (copiarText(&estat->viatge_actiu.nom_objecte, objecte) != 0 || copiarText(&estat->viatge_actiu.illa_desti, desti) != 0) {
         return -1;
     }
     return 0;
@@ -358,12 +328,7 @@ int carregarEstatLogic(int fd, ConfiguracioOdisseu *estat) {
     if (bytes_llegits == 0) {
         return 0;
     }
-    if (bytes_llegits != sizeof(int) || estat->te_viatge < 0 || estat->te_viatge > 1 ||
-        read(fd, &estat->entrega_completada, sizeof(int)) != sizeof(int) ||
-        estat->entrega_completada < 0 || estat->entrega_completada > estat->te_viatge ||
-        read(fd, estat->ubicacio_actual, MIDA_NOM_ILLA) != MIDA_NOM_ILLA ||
-        estat->ubicacio_actual[0] == '\0' || estat->ubicacio_actual[MIDA_NOM_ILLA - 1] != '\0' ||
-        carregarMapaEstat(fd, estat) != 0) {
+    if (bytes_llegits != sizeof(int) || estat->te_viatge < 0 || estat->te_viatge > 1 ||read(fd, &estat->entrega_completada, sizeof(int)) != sizeof(int) || estat->entrega_completada < 0 || estat->entrega_completada > estat->te_viatge ||read(fd, estat->ubicacio_actual, MIDA_NOM_ILLA) != MIDA_NOM_ILLA ||estat->ubicacio_actual[0] == '\0' || estat->ubicacio_actual[MIDA_NOM_ILLA - 1] != '\0' ||carregarMapaEstat(fd, estat) != 0) {
         return -1;
     }
     if (estat->te_viatge) {
@@ -383,8 +348,7 @@ int guardarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
     int fd = -1, resultat = 0, i = 0, longitud = 0;
 
     longitud = asprintf(&ruta, "%s/state.dat", configuracio->ruta_carpeta);
-    if (longitud < 1 || longitud >= MIDA_RUTA_FITXER || configuracio->diners < 0 ||
-        configuracio->nombre_aliments < 0 || configuracio->nombre_aliments > MAX_ALIMENTS_ESTAT) {
+    if (longitud < 1 || longitud >= MIDA_RUTA_FITXER || configuracio->diners < 0 ||configuracio->nombre_aliments < 0 || configuracio->nombre_aliments > MAX_ALIMENTS_ESTAT) {
         resultat = -1;
     } else {
         fd = open(ruta, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -401,14 +365,11 @@ int guardarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
     }
     for (i = 0; i < configuracio->nombre_aliments && resultat == 0; i++) {
         memset(nom, 0, sizeof(nom));
-        if (configuracio->aliments[i].nom[0] == '\0' ||
-            strlen(configuracio->aliments[i].nom) >= sizeof(nom) ||
-            configuracio->aliments[i].quantitat < 0) {
+        if (configuracio->aliments[i].nom[0] == '\0' || strlen(configuracio->aliments[i].nom) >= sizeof(nom) ||configuracio->aliments[i].quantitat < 0) {
             resultat = -1;
         } else {
             strcpy(nom, configuracio->aliments[i].nom);
-            if (write(fd, nom, sizeof(nom)) != sizeof(nom) ||
-                write(fd, &configuracio->aliments[i].quantitat, sizeof(int)) != sizeof(int)) {
+            if (write(fd, nom, sizeof(nom)) != sizeof(nom) || write(fd, &configuracio->aliments[i].quantitat, sizeof(int)) != sizeof(int)) {
                 resultat = -1;
             }
         }
@@ -420,8 +381,7 @@ int guardarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
         resultat = -1;
     }
     if (resultat != 0) {
-        write(2, "Error: no s'ha pogut guardar l'estat d'Odysseus.\n",
-              strlen("Error: no s'ha pogut guardar l'estat d'Odysseus.\n"));
+        write(2, "Error: no s'ha pogut guardar l'estat d'Odysseus.\n", strlen("Error: no s'ha pogut guardar l'estat d'Odysseus.\n"));
     }
     return resultat;
 }
@@ -473,8 +433,7 @@ int descartarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
         resultat = -1;
     }
     if (resultat != 0) {
-        write(2, "Error: no s'ha pogut descartar l'estat o l'objecte del navegant mort.\n",
-              strlen("Error: no s'ha pogut descartar l'estat o l'objecte del navegant mort.\n"));
+        write(2, "Error: no s'ha pogut descartar l'estat o l'objecte del navegant mort.\n", strlen("Error: no s'ha pogut descartar l'estat o l'objecte del navegant mort.\n"));
     }
     return resultat;
 }
@@ -504,8 +463,7 @@ int carregarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
     if (fd < 0) {
         return -1;
     }
-    if (read(fd, &diners, sizeof(int)) != sizeof(int) || read(fd, &nombre, sizeof(int)) != sizeof(int) ||
-        diners < 0 || nombre < 0 || nombre > MAX_ALIMENTS_ESTAT) {
+    if (read(fd, &diners, sizeof(int)) != sizeof(int) || read(fd, &nombre, sizeof(int)) != sizeof(int) || diners < 0 || nombre < 0 || nombre > MAX_ALIMENTS_ESTAT) {
         resultat = -1;
     }
     if (resultat == 0 && nombre > 0) {
@@ -520,11 +478,7 @@ int carregarEstatOdysseus(ConfiguracioOdisseu *configuracio) {
         }
     }
     for (i = 0; i < nombre && resultat == 0; i++) {
-        if (read(fd, nom, sizeof(nom)) != sizeof(nom) ||
-            read(fd, &aliments[i].quantitat, sizeof(int)) != sizeof(int) ||
-            nom[0] == '\0' || nom[MIDA_NOM_PRODUCTE - 1] != '\0' ||
-            aliments[i].quantitat < 0 ||
-            copiarText(&aliments[i].nom, nom) != 0) {
+        if (read(fd, nom, sizeof(nom)) != sizeof(nom) || read(fd, &aliments[i].quantitat, sizeof(int)) != sizeof(int) || nom[0] == '\0' || nom[MIDA_NOM_PRODUCTE - 1] != '\0' ||aliments[i].quantitat < 0 ||copiarText(&aliments[i].nom, nom) != 0) {
             resultat = -1;
         }
     }

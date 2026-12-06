@@ -176,8 +176,7 @@ int obtenirMidaFitxer(char *ruta_fitxer) {
  *              in: text = resposta del protocol, sense dades binaries.
  * @Retorn: 0 si s'envia correctament i -1 si falla.
  ************************************************/
-int respondreFitxer(int fd_socket, unsigned char tipus,
-                           unsigned char flags, char *text, int fd_finalitzacio) {
+int respondreFitxer(int fd_socket, unsigned char tipus,unsigned char flags, char *text, int fd_finalitzacio) {
     unsigned char trama[MIDA_TRAMA];
 
     if (crearTrama(trama, tipus, flags, (unsigned char *)text, strlen(text)) != 0) {

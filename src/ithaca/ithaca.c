@@ -346,12 +346,10 @@ int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *c
     if (valida == 1) {
         longitud = asprintf(&ruta_rebuda, "%s/%s", configuracio->ruta_carpeta, nom_fitxer);
         strcpy(error, "INVALID_GLYPH");
-        valida = longitud > 0 && longitud < MIDA_RUTA_FITXER &&
-                 SPHRAGIS_has_glyph(desti, ruta_rebuda) == 1;
+        valida = longitud > 0 && longitud < MIDA_RUTA_FITXER &&SPHRAGIS_has_glyph(desti, ruta_rebuda) == 1;
         if (valida == 1) {
             strcpy(error, "INVALID_OBJECT");
-            valida = md5_esperat[0] != '\0' && calcularMd5(ruta_rebuda, md5_rebut) == 0 &&
-                     strcmp(md5_rebut, md5_esperat) == 0;
+            valida = md5_esperat[0] != '\0' && calcularMd5(ruta_rebuda, md5_rebut) == 0 &&strcmp(md5_rebut, md5_esperat) == 0;
         }
         if (longitud >= 0) {
             free(ruta_rebuda);
@@ -363,8 +361,7 @@ int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *c
         strcpy(error, "MEMORY_ERROR");
         valida = longitud_resposta > 0 && longitud_resposta <= MIDA_DADES;
         if (valida == 1) {
-            valida = crearTrama(trama, TIPUS_CLAIM, FLAG_RESPOSTA_OK,
-                                (unsigned char *)resposta, longitud_resposta) == 0;
+            valida = crearTrama(trama, TIPUS_CLAIM, FLAG_RESPOSTA_OK,(unsigned char *)resposta, longitud_resposta) == 0;
         }
         if (longitud_resposta >= 0) {
             free(resposta);
@@ -373,8 +370,7 @@ int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *c
     if (valida == 1) {
         /* Revalidem i actualitzem junts: nomes un CLAIM pot cobrar aquest viatge. */
         pthread_mutex_lock(mutex_viatges);
-        valida = viatge->identificador == identificador && viatge->disponible == 0 &&
-                  viatge->fracassat == 0 && viatge->completat == 0 && strcmp(viatge->odysseus_assignat, nom_odysseus) == 0;
+        valida = viatge->identificador == identificador && viatge->disponible == 0 && viatge->fracassat == 0 && viatge->completat == 0 && strcmp(viatge->odysseus_assignat, nom_odysseus) == 0;
         if (valida == 1) {
             viatge->completat = 1;
         }
@@ -383,8 +379,7 @@ int gestionarClaim(int fd_navegant, unsigned char *peticio, ConfiguracioItaca *c
     }
     if (valida == 1) {
         *viatge_actual = 0;
-        longitud = asprintf(&missatge, ">>> Glyph of %s verified.\n>>> Voyage %d completed by %s.\n>>> Reward granted: %d gold.\n",
-                            desti, identificador, nom_odysseus, recompensa);
+        longitud = asprintf(&missatge, ">>> Glyph of %s verified.\n>>> Voyage %d completed by %s.\n>>> Reward granted: %d gold.\n",desti, identificador, nom_odysseus, recompensa);
         if (longitud >= 0) {
             write(1, missatge, longitud);
             free(missatge);

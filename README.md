@@ -3,30 +3,36 @@
 Compilar amb `make` a cada màquina, des de l’arrel del projecte.
 Executar també des d’aquesta carpeta, amb un terminal per procés.
 
-Matagalls (172.16.214.20):
+Distribució del Testing Global. Matagalls (172.16.214.20):
 
 ```bash
-./ithaca config/ithaca.dat data/voyages.dat
+./island config/illes/aeaea.dat data/stocks/Aeaea.db
 ./island config/illes/aeolia.dat data/stocks/Aeolia.db
-./island config/illes/scheria.dat data/stocks/Scheria.db
-./island config/illes/ogygia.dat data/stocks/Ogygia.db
+./odysseus config/odysseus/odysseus_telemachus.dat
 ```
 
 Montserrat (172.16.214.21):
 
 ```bash
-./island config/illes/aeaea.dat data/stocks/Aeaea.db
-./island config/illes/ismarus.dat data/stocks/Ismarus.db
+./ithaca config/ithaca.dat data/voyages.dat
 ./island config/illes/thrinacia.dat data/stocks/Thrinacia.db
+./odysseus config/odysseus/odysseus.dat
+./odysseus config/odysseus/odysseus_eumaeus.dat
 ```
 
-Odysseus, des de Matagalls, Montserrat o Puigpedrós:
+Puigpedros (172.16.214.18):
 
 ```bash
-./odysseus config/odysseus/odysseus.dat
+./island config/illes/scheria.dat data/stocks/Scheria.db
+./island config/illes/ogygia.dat data/stocks/Ogygia.db
+./island config/illes/ismarus.dat data/stocks/Ismarus.db
+./odysseus config/odysseus/odysseus_penelope.dat
 ```
 
-Per a un altre navegant, utilitzar un dels altres fitxers de `config/odysseus/`.
+Cada ordre s'executa en un terminal diferent. Scheria té capacitat 2 i les
+altres illes, capacitat 1. Les rutes són les del Testing Global.
+Els perfils Laertes i Mort es conserven per a proves addicionals; Mort té 9 kg.
+No executar aeaea.dat i aeaea_fifo.dat alhora: comparteixen el mateix endpoint.
 
 Aquesta distribució correspon a les IP dels fitxers actuals. Si es canvia una
 illa o Ithaca de màquina, cal actualitzar les IP corresponents als fitxers de
@@ -34,13 +40,18 @@ configuració i mantenir-los iguals a totes les màquines.
 
 Finalitzar amb CTRL+C. Netejar els executables i objectes amb `make clean`.
 
+Per començar un escenari independent amb la nova distribució, utilitzar còpies
+de treball sense un state.dat anterior: el mapa desat pot conservar IP, ports
+i rutes de l'escenari antic. Per comprovar persistència, conservar el mateix
+estat i stock durant els reinicis d'aquell escenari.
+
 
 Abans de la Fase 3, crear les carpetes configurades i copiar les imatges oficials
 proporcionades a eStudy dins d'`objects/`, amb els noms de `data/voyages.dat`:
 
 ```bash
 mkdir -p objects ithaca_files aeaea_files aeolia_files ismarus_files ogygia_files scheria_files thrinacia_files
-mkdir -p polyphemus_files telemachus_files laertes_files eumaeus_files mort_files
+mkdir -p polyphemus_files telemachus_files penelope_files laertes_files eumaeus_files mort_files
 ```
 
 Ithaca conserva els originals a `objects/` i rep els comprovants a `ithaca_files/`.

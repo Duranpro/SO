@@ -276,7 +276,10 @@ int enviarFitxer(int fd_socket, char *ruta_fitxer, char *tipus_transferencia, un
         return -1;
     }
     free(capcalera);
-    if (enviarTramaAmbFinalitzacio(fd_socket, fd_finalitzacio, trama) != 0 ||esperarRespostaFitxer(fd_socket, TIPUS_READY_FITXER, "READY", fd_finalitzacio) != 0) {
+    if (enviarTramaAmbFinalitzacio(fd_socket, fd_finalitzacio, trama) != 0) {
+        return -1;
+    }
+    if (esperarRespostaFitxer(fd_socket, TIPUS_READY_FITXER, "READY", fd_finalitzacio) != 0) {
         return -1;
     }
     fd_fitxer = open(ruta_fitxer, O_RDONLY);

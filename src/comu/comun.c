@@ -200,9 +200,7 @@ int esperarRespostaFitxer(int fd_socket, unsigned char tipus, char *text, int fd
         return -1;
     }
     /* DELIVER i CLAIM poden ser rebutjats mentre esperem READY. */
-    if (tipus == TIPUS_READY_FITXER &&
-        (trama[POSICIO_TIPUS] == TIPUS_DELIVER || trama[POSICIO_TIPUS] == TIPUS_CLAIM) &&
-        trama[POSICIO_FLAGS] == FLAG_RESPOSTA_ERROR) {
+    if (tipus == TIPUS_READY_FITXER && (trama[POSICIO_TIPUS] == TIPUS_DELIVER || trama[POSICIO_TIPUS] == TIPUS_CLAIM) && trama[POSICIO_FLAGS] == FLAG_RESPOSTA_ERROR) {
         rebuig_operacio = 1;
     }
     if (trama[POSICIO_TIPUS] != tipus && rebuig_operacio == 0) {
@@ -211,8 +209,7 @@ int esperarRespostaFitxer(int fd_socket, unsigned char tipus, char *text, int fd
         }
         return -1;
     }
-    if (trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&
-        trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+    if (trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
         enviarNackAmbFinalitzacio(fd_socket, fd_finalitzacio, "INVALID_FLAGS");
         return -1;
     }

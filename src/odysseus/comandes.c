@@ -216,7 +216,7 @@ int executarBuyMap(ConfiguracioOdisseu *configuracio, int *fd_illa, int quantita
             }
             resultat = -1;
         }
-        if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+        if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
             enviarNack(*fd_illa, "INVALID_FLAGS");
             resultat = -1;
         }
@@ -735,8 +735,7 @@ int escriureMissatge(const char *text) {
  ************************************************/
 int analitzarConnexio(char *paraules[], int nombre_paraules, Comanda *comanda) {
     comanda->tipus = COMANDA_CONNECT;
-    if (nombre_paraules == 2 &&
-        strcasecmp(paraules[1], "ITHACA") == 0) {
+    if (nombre_paraules == 2 && strcasecmp(paraules[1], "ITHACA") == 0) {
         return 1;
     }
     return 0;
@@ -1007,7 +1006,7 @@ int connectarIthaca(ConfiguracioOdisseu *configuracio, int *fd_ithaca, int *fd_i
         }
         resultat = -1;
     }
-    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK &&trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
+    if (resultat == 0 && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_OK && trama[POSICIO_FLAGS] != FLAG_RESPOSTA_ERROR) {
         enviarNack(*fd_ithaca, "INVALID_FLAGS");
         resultat = -1;
     }
@@ -1591,8 +1590,7 @@ int arribarIlla(ConfiguracioOdisseu *configuracio, int *fd_illa, IllaConeguda *d
             if (trama[POSICIO_FLAGS] == FLAG_RESPOSTA_OK) {
                 memcpy(dades, trama + POSICIO_DADES, longitud);
                 dades[longitud] = '\0';
-                if ((int)strlen(dades) == longitud &&
-                    (strcmp(dades, "DOCKED") == 0 || strcmp(dades, "WAIT") == 0)) {
+                if ((int)strlen(dades) == longitud && (strcmp(dades, "DOCKED") == 0 || strcmp(dades, "WAIT") == 0)) {
                     if (asprintf(&missatge, "Connected to %s.\n", desti->nom) < 0) {
                         return -1;
                     }
